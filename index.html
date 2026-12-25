@@ -3,1802 +3,546 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KreditLock — Sistem Kredit HP & Kunci Jarak Jauh</title>
+  <title>KreditLock Admin — Panel Operasional Live</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f1f5f9;
+      background: #f1f5f9;
       color: #0f172a;
       margin: 0;
-    }
-    .phone-frame {
-      width: 100%;
-      max-width: 310px;
-      border-radius: 36px;
-      border: 8px solid #0f172a;
-      box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.35), inset 0 0 0 2px #334155;
-      background: #0f172a;
-      overflow: hidden;
-      position: relative;
-    }
-    .phone-screen {
-      min-height: 550px;
-      border-radius: 28px;
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-    .phone-notch {
-      width: 90px;
-      height: 22px;
-      background: #0f172a;
-      border-radius: 999px;
-      margin: 6px auto 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .phone-camera {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #1e293b;
-      border: 1px solid #334155;
-    }
-    .scrollbar-thin::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .scrollbar-thin::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .scrollbar-thin::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.92); }
-    }
-    .pulse-dot {
-      animation: pulseDot 1.8s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- Admin Login Overlay -->
+  <!-- LIVE LOGIN SCREEN -->
   <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
       <div class="flex flex-col items-center text-center">
-        <div class="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 mb-3">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg mb-3">
           <i data-lucide="shield-check" class="w-8 h-8 text-white"></i>
         </div>
-        <h1 class="text-xl font-bold text-white tracking-tight">KreditLock Admin</h1>
-        <p class="text-xs text-slate-400 mt-1">Masuk untuk mengelola kontrak kredit & kunci perangkat jarak jauh</p>
+        <h1 class="text-xl font-bold text-white">KreditLock Admin Live</h1>
+        <p class="text-xs text-slate-400 mt-1">Terhubung langsung ke API Backend & Database Supabase Anda</p>
       </div>
 
       <form id="loginForm" class="space-y-4">
         <div>
-          <label for="loginEmail" class="block text-xs font-semibold text-slate-300 mb-1.5">Email Admin</label>
-          <div class="relative">
-            <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="loginEmail" type="email" required placeholder="admin@kreditlock.id" class="w-full pl-10 pr-3 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">URL Server Backend</label>
+          <input id="loginApiUrl" type="url" required placeholder="https://api-anda.domain.com" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
-
         <div>
-          <label for="loginPassword" class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Email Admin</label>
+          <input id="loginEmail" type="email" required placeholder="admin@tokoanda.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
           <div class="relative">
-            <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="loginPassword" type="password" required placeholder="Masukkan password" class="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <button type="button" id="toggleLoginPwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition" aria-label="Tampilkan password">
+            <input id="loginPassword" type="password" required placeholder="Masukkan password admin" class="w-full px-3.5 py-2.5 pr-10 text-sm rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button type="button" id="togglePwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between text-xs">
-          <label class="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
-            <input id="rememberLogin" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-indigo-600 focus:ring-indigo-500">
-            <span>Ingat sesi login</span>
-          </label>
-          <button type="button" id="btnFillDemo" class="text-indigo-400 hover:text-indigo-300 font-medium">Isi akun demo</button>
-        </div>
-
         <div id="loginError" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-300"></div>
 
-        <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+        <button id="btnLogin" type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2">
           <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span>Masuk ke Panel Admin</span>
+          <span>Masuk ke Server</span>
         </button>
       </form>
-
-      <div class="rounded-xl bg-slate-800/70 border border-slate-700/80 p-3 text-[11px] text-slate-400 text-center leading-relaxed">
-        Akun Demo: <span class="text-slate-200 font-mono">admin@kreditlock.id</span> • Password: <span class="text-slate-200 font-mono">admin123</span>
-      </div>
     </div>
   </div>
 
-  <!-- Header / Navbar -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="flex items-center justify-between h-16 gap-3">
-        <div class="flex items-center gap-2.5 shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-indigo-500 flex items-center justify-center shadow-inner">
-            <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
-          </div>
-          <div>
-            <div class="font-bold text-base leading-tight tracking-tight">KreditLock</div>
-            <div class="text-[11px] text-slate-400 leading-tight hidden sm:block">Finance & Remote Device Lock</div>
-          </div>
+  <!-- HEADER -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16 gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-500 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
         </div>
-
-        <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="mainNav">
-          <button data-tab="dashboard" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5 bg-indigo-600 text-white">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-            <span>Dasbor</span>
-          </button>
-          <button data-tab="enroll" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-            <span>Tambah Kredit</span>
-          </button>
-          <button data-tab="logs" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800">
-            <i data-lucide="history" class="w-4 h-4"></i>
-            <span>Log Aktivitas</span>
-          </button>
-          <button data-tab="architecture" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-800">
-            <i data-lucide="code-2" class="w-4 h-4"></i>
-            <span>Arsitektur Dev</span>
-          </button>
-          <button id="btnLogout" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5 text-rose-300 hover:text-white hover:bg-rose-600/80 border border-rose-500/30 ml-1" title="Keluar dari akun admin">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Keluar</span>
-          </button>
-        </nav>
+        <div>
+          <div class="font-bold text-base leading-tight">KreditLock</div>
+          <div id="adminBadge" class="text-[11px] text-emerald-300 leading-tight hidden sm:block">Live</div>
+        </div>
       </div>
+
+      <nav class="flex items-center gap-1 overflow-x-auto" id="mainNav">
+        <button data-tab="dashboard" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dasbor</span>
+        </button>
+        <button data-tab="enroll" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i><span>Tambah Kredit</span>
+        </button>
+        <button data-tab="logs" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="history" class="w-4 h-4"></i><span>Log</span>
+        </button>
+        <button id="btnRefresh" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-1.5 whitespace-nowrap" title="Muat ulang data">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+        <button id="btnLogout" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-rose-300 hover:bg-rose-600 hover:text-white border border-rose-500/30 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden sm:inline">Keluar</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
-    <!-- TAB 1: DASHBOARD -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- TAB: DASHBOARD -->
     <section id="tab-dashboard" class="space-y-5">
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiContainer"></div>
+      <div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
-      <!-- Split Workspace: Admin Controls + Live Phone Simulator -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        <!-- Left Column: Customer List & Selected Device Management -->
-        <div class="xl:col-span-8 space-y-4">
-          <!-- Filters & Search -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <div class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
-              <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="searchInput" type="text" placeholder="Cari nama nasabah, IMEI, atau model HP..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition">
-              </div>
-              <button id="btnResetDemo" class="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span>Reset Data</span>
-              </button>
-            </div>
-            <div class="flex flex-wrap gap-1.5" id="filterPills"></div>
-          </div>
-
-          <!-- Customers Table / Cards -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-slate-800">Daftar Perangkat Kredit</h2>
-              <span id="deviceCountLabel" class="text-xs text-slate-500">0 perangkat</span>
-            </div>
-            <div id="deviceList" class="divide-y divide-slate-100 max-h-[340px] overflow-y-auto scrollbar-thin"></div>
-          </div>
-
-          <!-- Selected Device Detail & Installments -->
-          <div id="selectedDevicePanel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4"></div>
-        </div>
-
-        <!-- Right Column: Live Customer Phone Simulator -->
-        <div class="xl:col-span-4 flex flex-col items-center">
-          <div class="w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col items-center">
-            <div class="w-full flex items-center justify-between mb-3">
-              <div>
-                <h3 class="text-sm font-semibold text-slate-800">Simulator HP Klien</h3>
-                <p class="text-[11px] text-slate-500">Tampilan langsung pada perangkat nasabah</p>
-              </div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-                MDM Sync
-              </span>
-            </div>
-
-            <div class="phone-frame" id="phoneFrame">
-              <div class="phone-screen" id="phoneScreen"></div>
-            </div>
-
-            <div class="mt-3 w-full text-center text-[11px] text-slate-500" id="phoneMetaLabel"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: ENROLL NEW CREDIT -->
-    <section id="tab-enroll" class="hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <form id="enrollForm" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">Registrasi Kontrak Kredit HP Baru</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Daftarkan nasabah dan ikat nomor IMEI ke sistem KreditLock (Device Owner Enrollment).</p>
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 space-y-2.5">
+            <input id="searchInput" type="text" placeholder="Cari nama, IMEI, atau model..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div id="filterPills" class="flex flex-wrap gap-1.5"></div>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Nasabah</label>
-              <input id="inName" required type="text" placeholder="cth: Budi Santoso" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp / Telepon</label>
-              <input id="inPhone" required type="tel" placeholder="0812-xxxx-xxxx" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">NIK (16 Digit KTP)</label>
-              <input id="inNik" required type="text" maxlength="16" placeholder="3210xxxxxxxxxxxx" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Model Perangkat HP</label>
-              <input id="inModel" required list="phoneModels" placeholder="Pilih atau ketik model HP" value="Samsung Galaxy A55 5G" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <datalist id="phoneModels">
-                <option value="Samsung Galaxy A55 5G"></option>
-                <option value="Samsung Galaxy S24 FE"></option>
-                <option value="Samsung Galaxy A35 5G"></option>
-                <option value="Xiaomi Redmi Note 14 Pro"></option>
-                <option value="OPPO Reno12 F 5G"></option>
-                <option value="vivo V40 Lite 5G"></option>
-                <option value="Infinix Note 40 Pro"></option>
-              </datalist>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor IMEI 1 (15 Digit)</label>
-              <div class="flex gap-2">
-                <input id="inImei" required type="text" pattern="[0-9]{15}" maxlength="15" placeholder="35xxxxxxxxxxxxx" class="flex-1 px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <button type="button" id="btnGenImei" class="px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition shrink-0 flex items-center gap-1.5">
-                  <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
-                  Acak IMEI
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="border-t border-slate-100 pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Harga HP (Rp)</label>
-              <input id="inPrice" required type="number" min="500000" step="50000" value="5999000" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Uang Muka / DP (Rp)</label>
-              <input id="inDp" required type="number" min="0" step="50000" value="1000000" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tenor (Bulan)</label>
-              <select id="inTenor" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="3">3 Bulan</option>
-                <option value="6">6 Bulan</option>
-                <option value="12" selected>12 Bulan</option>
-                <option value="18">18 Bulan</option>
-                <option value="24">24 Bulan</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bunga Flat / Bln (%)</label>
-              <input id="inInterest" required type="number" min="0" max="10" step="0.1" value="1.5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-            <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center gap-2">
-              <i data-lucide="smartphone" class="w-4 h-4"></i>
-              <span>Aktifkan Kontrak & Bind Perangkat</span>
-            </button>
-          </div>
-        </form>
-
-        <!-- Live Calculation Summary -->
-        <div class="lg:col-span-4 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
-          <div class="flex items-center gap-2 text-indigo-300 text-xs font-semibold uppercase tracking-wider">
-            <i data-lucide="calculator" class="w-4 h-4"></i>
-            Simulasi Angsuran
-          </div>
-          <div id="enrollPreview" class="space-y-3"></div>
-          <div class="rounded-xl bg-slate-800/80 border border-slate-700 p-3 text-xs text-slate-300 leading-relaxed">
-            Saat kontrak diaktifkan, sistem otomatis membuat jadwal cicilan bulanan dan mengaitkan IMEI ke mode <span class="text-white font-medium">KreditLock Active</span>.
-          </div>
+          <div id="contractList" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto"></div>
         </div>
+
+        <div id="detailPanel" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5"></div>
       </div>
     </section>
 
-    <!-- TAB 3: AUDIT LOGS -->
-    <section id="tab-logs" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- TAB: ENROLL -->
+    <section id="tab-enroll" class="hidden">
+      <form id="enrollForm" class="max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">Tambah Kontrak Kredit Baru</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Riwayat Perintah & Log Audit</h2>
-            <p class="text-xs text-slate-500">Seluruh perintah kunci jarak jauh, buka kunci, peringatan, dan pembayaran tercatat di sini.</p>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+            <input id="inName" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200">
           </div>
-          <select id="logFilter" class="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="all">Semua Aktivitas</option>
-            <option value="lock">Kunci Jarak Jauh</option>
-            <option value="unlock">Buka Kunci</option>
-            <option value="payment">Pembayaran</option>
-            <option value="warning">Peringatan</option>
-            <option value="enroll">Registrasi Baru</option>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NIK (16 Digit)</label>
+            <input id="inNik" required maxlength="16" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">No. HP / WhatsApp</label>
+            <input id="inPhone" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Model HP</label>
+            <input id="inModel" required placeholder="Samsung Galaxy A55 5G" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">IMEI 1 (15 Digit)</label>
+            <input id="inImei" required pattern="[0-9]{15}" maxlength="15" class="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Harga HP (Rp)</label>
+            <input id="inPrice" required type="number" min="100000" step="10000" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">DP (Rp)</label>
+            <input id="inDp" required type="number" min="0" step="10000" value="0" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tenor (Bulan)</label>
+            <select id="inTenor" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
+              <option value="3">3 Bulan</option>
+              <option value="6">6 Bulan</option>
+              <option value="12" selected>12 Bulan</option>
+              <option value="18">18 Bulan</option>
+              <option value="24">24 Bulan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bunga Flat / Bulan (%)</label>
+            <input id="inRate" required type="number" min="0" step="0.1" value="1.5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200">
+          </div>
+        </div>
+        <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl">Simpan ke Database</button>
+      </form>
+    </section>
+
+    <!-- TAB: LOGS -->
+    <section id="tab-logs" class="hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Riwayat Perintah & Log Audit (Live)</h2>
+          <select id="logFilter" class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50">
+            <option value="ALL">Semua</option>
+            <option value="LOCK">LOCK</option>
+            <option value="UNLOCK">UNLOCK</option>
+            <option value="WARN">WARN</option>
+            <option value="PAYMENT">PAYMENT</option>
+            <option value="RELEASE">RELEASE</option>
           </select>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
-              <tr>
-                <th class="px-4 py-3 font-semibold">Waktu</th>
-                <th class="px-4 py-3 font-semibold">Aksi</th>
-                <th class="px-4 py-3 font-semibold">Nasabah & Perangkat</th>
-                <th class="px-4 py-3 font-semibold">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody id="logsTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: DEVELOPER ARCHITECTURE BLUEPRINT -->
-    <section id="tab-architecture" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Blueprint Arsitektur Produksi (Android DPC / MDM)</h2>
-          <p class="text-sm text-slate-600 mt-1">Aplikasi ini adalah prototipe interaktif frontend. Untuk benar-benar mengunci HP Android fisik dari jarak jauh seperti Samsung Finance+, sistem produksi membutuhkan 3 komponen utama berikut.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
-              <i data-lucide="smartphone" class="w-4 h-4"></i>
-            </div>
-            <h3 class="font-semibold text-sm text-slate-900">1. Aplikasi Android DPC</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">Di-install saat HP baru (factory reset / QR provisioning) sebagai <strong>Device Owner</strong> menggunakan <code>DevicePolicyManager</code>. Dapat memblokir uninstallation, factory reset, dan menampilkan Kiosk Lock Screen.</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <i data-lucide="server" class="w-4 h-4"></i>
-            </div>
-            <h3 class="font-semibold text-sm text-slate-900">2. Backend API & FCM</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">Mengelola database kontrak, IMEI, webhook payment gateway (QRIS/Virtual Account), cron job cek jatuh tempo, dan mengirim sinyal perintah <code>LOCK</code> / <code>UNLOCK</code> via Firebase Cloud Messaging (FCM) berprioritas tinggi.</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50 space-y-2">
-            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-              <i data-lucide="shield-alert" class="w-4 h-4"></i>
-            </div>
-            <h3 class="font-semibold text-sm text-slate-900">3. Proteksi Firmware (Knox)</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">Untuk HP Samsung komersial, Samsung Finance+ menggunakan <strong>Samsung Knox Guard (KG)</strong> sehingga perangkat tetap terkunci bahkan jika pengguna mencoba flash ulang firmware atau masuk Recovery Mode.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Kotlin Snippet -->
-        <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-800">
-          <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
-            <span class="text-xs font-mono text-indigo-300">KreditLockDpcManager.kt (Android Device Owner)</span>
-            <button data-copy="kotlinCode" class="copy-btn text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition flex items-center gap-1">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Salin</span>
-            </button>
-          </div>
-          <pre id="kotlinCode" class="p-4 text-[11px] sm:text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">class KreditLockDpcManager(private val context: Context) {
-  private val dpm = context.getSystemService(
-    Context.DEVICE_POLICY_SERVICE
-  ) as DevicePolicyManager
-  private val admin = ComponentName(context, MyAdminReceiver::class.java)
-
-  fun applyHardeningPolicies() {
-    // Cegah reset pabrik & uninstall aplikasi
-    dpm.addUserRestriction(admin, UserManager.DISALLOW_FACTORY_RESET)
-    dpm.addUserRestriction(admin, UserManager.DISALLOW_SAFE_BOOT)
-    dpm.setUninstallBlocked(admin, context.packageName, true)
-  }
-
-  fun lockDeviceForOverdue(message: String) {
-    // Izinkan hanya aplikasi lockscreen (Kiosk Mode)
-    dpm.setLockTaskPackages(admin, arrayOf(context.packageName))
-    val intent = Intent(context, LockScreenActivity::class.java).apply {
-      putExtra("LOCK_MESSAGE", message)
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    context.startActivity(intent)
-  }
-
-  fun unlockDevice() {
-    dpm.setLockTaskPackages(admin, emptyArray())
-    // Tutup LockScreenActivity & kembalikan akses normal
-  }
-}</pre>
-        </div>
-
-        <!-- Node.js Backend Snippet -->
-        <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-800">
-          <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
-            <span class="text-xs font-mono text-emerald-300">remoteLockController.js (REST API + FCM)</span>
-            <button data-copy="nodeCode" class="copy-btn text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition flex items-center gap-1">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Salin</span>
-            </button>
-          </div>
-          <pre id="nodeCode" class="p-4 text-[11px] sm:text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">// POST /api/devices/:imei/command
-app.post("/api/devices/:imei/command", async (req, res) => {
-  const { imei } = req.params;
-  const { action, message } = req.body; // "LOCK" | "UNLOCK" | "WARN"
-
-  const device = await db.devices.findByImei(imei);
-  if (!device) return res.status(404).json({ error: "IMEI tidak ditemukan" });
-
-  // Simpan status perintah di database
-  await db.devices.updateStatus(imei, action === "LOCK" ? "LOCKED" : "ACTIVE");
-
-  // Push command prioritas tinggi ke Android DPC
-  await fcm.send({
-    token: device.fcmToken,
-    android: { priority: "high" },
-    data: {
-      command: action,
-      message: message || "Silakan lunasi angsuran tertunggak Anda.",
-      timestamp: Date.now().toString()
-    }
-  });
-
-  res.json({ ok: true, imei, action });
-});</pre>
-        </div>
-      </div>
-
-      <!-- REST API Endpoints Table -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100">
-          <h3 class="text-sm font-semibold text-slate-800">Daftar Endpoint API Inti</h3>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
               <tr>
-                <th class="px-4 py-2.5">Method</th>
-                <th class="px-4 py-2.5">Endpoint</th>
-                <th class="px-4 py-2.5">Fungsi</th>
+                <th class="px-4 py-3">Waktu</th>
+                <th class="px-4 py-3">Perintah</th>
+                <th class="px-4 py-3">Perangkat</th>
+                <th class="px-4 py-3">Status FCM</th>
+                <th class="px-4 py-3">Keterangan</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 font-mono text-xs">
-              <tr>
-                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">POST</span></td>
-                <td class="px-4 py-2.5">/api/contracts</td>
-                <td class="px-4 py-2.5 font-sans text-slate-600">Daftarkan kredit baru, simpan IMEI, buat jadwal cicilan</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">POST</span></td>
-                <td class="px-4 py-2.5">/api/devices/enroll</td>
-                <td class="px-4 py-2.5 font-sans text-slate-600">Registrasi FCM token & heartbeat awal dari Android DPC</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">POST</span></td>
-                <td class="px-4 py-2.5">/api/devices/:imei/command</td>
-                <td class="px-4 py-2.5 font-sans text-slate-600">Kirim perintah LOCK, UNLOCK, atau WARN jarak jauh</td>
-              </tr>
-              <tr>
-                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">POST</span></td>
-                <td class="px-4 py-2.5">/api/payments/webhook</td>
-                <td class="px-4 py-2.5 font-sans text-slate-600">Callback otomatis dari Midtrans/Xendit untuk buka kunci instan</td>
-              </tr>
-            </tbody>
+            <tbody id="logsBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
-      </div>
-
-      <!-- Project Directory Structure & Core Database Schema -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Folder Structure -->
-        <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-800">
-          <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between gap-2">
-            <span class="text-xs font-mono text-amber-300 flex items-center gap-1.5">
-              <i data-lucide="folder-tree" class="w-4 h-4"></i>
-              Struktur Direktori Proyek (Monorepo)
-            </span>
-            <button data-copy="folderTreeCode" class="copy-btn text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition flex items-center gap-1 shrink-0">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Salin</span>
-            </button>
-          </div>
-          <pre id="folderTreeCode" class="p-4 text-[11px] sm:text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">kreditlock/
-├── backend/                          # REST API, Cron & Webhook (Node.js)
-│   ├── src/
-│   │   ├── config/
-│   │   │   ├── db.js                 # Koneksi PostgreSQL
-│   │   │   └── firebase.js           # Firebase Admin SDK (FCM)
-│   │   ├── modules/
-│   │   │   ├── auth/                 # Login admin & JWT middleware
-│   │   │   ├── contracts/            # Kontrak kredit & jadwal cicilan
-│   │   │   ├── devices/              # Enroll IMEI, LOCK/UNLOCK/WARN
-│   │   │   └── payments/             # QRIS/VA & webhook auto-unlock
-│   │   ├── jobs/
-│   │   │   └── overdueChecker.js     # Cron harian: cek jatuh tempo
-│   │   └── app.js                    # Entry point Express
-│   ├── migrations/
-│   │   └── 001_init.sql              # Skema tabel database
-│   ├── .env.example
-│   └── package.json
-│
-├── android-dpc/                      # Aplikasi pengunci (Kotlin)
-│   ├── app/src/main/
-│   │   ├── java/com/kreditlock/dpc/
-│   │   │   ├── admin/
-│   │   │   │   ├── KreditAdminReceiver.kt
-│   │   │   │   └── PolicyManager.kt  # Blokir reset & kiosk mode
-│   │   │   ├── fcm/
-│   │   │   │   └── CommandMessagingService.kt
-│   │   │   ├── ui/
-│   │   │   │   ├── LockScreenActivity.kt
-│   │   │   │   └── StatusActivity.kt
-│   │   │   ├── data/
-│   │   │   │   ├── ApiClient.kt
-│   │   │   │   └── LocalPolicyStore.kt
-│   │   │   └── worker/
-│   │   │       └── HeartbeatWorker.kt
-│   │   └── res/xml/
-│   │       └── device_admin_policies.xml
-│   └── build.gradle.kts
-│
-├── admin-web/                        # Dashboard Admin (React/Vite)
-│   ├── src/
-│   │   ├── pages/
-│   │   │   ├── Dashboard.tsx
-│   │   │   ├── EnrollContract.tsx
-│   │   │   └── AuditLogs.tsx
-│   │   └── services/api.ts
-│   └── package.json
-│
-├── provisioning/
-│   └── qr-payload-template.json      # Template QR Android Enterprise
-└── docker-compose.yml</pre>
-        </div>
-
-        <!-- PostgreSQL Schema -->
-        <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-800">
-          <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between gap-2">
-            <span class="text-xs font-mono text-sky-300 flex items-center gap-1.5">
-              <i data-lucide="database" class="w-4 h-4"></i>
-              001_init.sql (Skema Database PostgreSQL)
-            </span>
-            <button data-copy="sqlSchemaCode" class="copy-btn text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition flex items-center gap-1 shrink-0">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Salin</span>
-            </button>
-          </div>
-          <pre id="sqlSchemaCode" class="p-4 text-[11px] sm:text-xs font-mono text-slate-200 overflow-x-auto leading-relaxed">CREATE TABLE customers (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  full_name VARCHAR(120) NOT NULL,
-  nik VARCHAR(16) UNIQUE NOT NULL,
-  phone VARCHAR(20) NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE contracts (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  customer_id UUID REFERENCES customers(id),
-  contract_code VARCHAR(30) UNIQUE NOT NULL,
-  device_model VARCHAR(100) NOT NULL,
-  imei VARCHAR(15) UNIQUE NOT NULL,
-  price NUMERIC(14,2) NOT NULL,
-  down_payment NUMERIC(14,2) NOT NULL,
-  tenor_months INT NOT NULL,
-  monthly_amount NUMERIC(14,2) NOT NULL,
-  status VARCHAR(20) DEFAULT 'ACTIVE',
-  fcm_token TEXT,
-  last_heartbeat TIMESTAMPTZ,
-  lock_message TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE installments (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  contract_id UUID REFERENCES contracts(id),
-  installment_no INT NOT NULL,
-  due_date DATE NOT NULL,
-  amount NUMERIC(14,2) NOT NULL,
-  status VARCHAR(20) DEFAULT 'UNPAID',
-  paid_at TIMESTAMPTZ,
-  payment_ref VARCHAR(100)
-);
-
-CREATE TABLE device_command_logs (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  contract_id UUID REFERENCES contracts(id),
-  command VARCHAR(20) NOT NULL,
-  reason TEXT,
-  delivery_status VARCHAR(20) DEFAULT 'SENT',
-  executed_by VARCHAR(60),
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);</pre>
-        </div>
-      </div>
-
-      <!-- Deployment Sequence -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-        <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
-          <i data-lucide="list-ordered" class="w-4 h-4 text-indigo-600"></i>
-          Urutan Implementasi yang Disarankan
-        </h3>
-        <ol class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
-          <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-slate-900">1. Backend, DB & FCM:</strong> Jalankan skema <code>001_init.sql</code> dan uji endpoint <code>LOCK</code>/<code>UNLOCK</code> via Postman.</li>
-          <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-slate-900">2. Uji Android DPC:</strong> Aktifkan Device Owner di HP bekas via <code>adb shell dpm set-device-owner</code> sebelum beralih ke QR Code.</li>
-          <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-slate-900">3. Proteksi Offline:</strong> Simpan flag kunci di <code>EncryptedSharedPreferences</code> & daftarkan <code>BOOT_COMPLETED</code> receiver.</li>
-          <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-slate-900">4. Webhook Pembayaran:</strong> Hubungkan callback QRIS/VA agar status lunas otomatis memicu perintah <code>UNLOCK</code>/<code>RELEASE</code>.</li>
-        </ol>
-      </div>
-
-      <!-- Backend + Database + FCM Source Explorer -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="package" class="w-4 h-4 text-indigo-600"></i>
-              Kode Lengkap Backend + PostgreSQL + FCM
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Pilih file di sebelah kiri untuk membaca atau menyalin seluruh konfigurasi server, migrasi database, cron auto-lock, dan integrasi Firebase Cloud Messaging.</p>
-          </div>
-          <button id="btnExportJson" class="px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Ekspor Data Demo (JSON)</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12">
-          <!-- File List Sidebar -->
-          <div class="lg:col-span-4 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 p-3 max-h-[340px] lg:max-h-[460px] overflow-y-auto scrollbar-thin space-y-1" id="backendFileList"></div>
-
-          <!-- Code Viewer -->
-          <div class="lg:col-span-8 bg-slate-900 text-slate-100 flex flex-col min-w-0">
-            <div class="px-4 py-2.5 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between gap-2">
-              <span id="activeBackendFileName" class="text-xs font-mono text-emerald-300 truncate">docker-compose.yml</span>
-              <button data-copy="backendFileCode" class="copy-btn text-xs px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition flex items-center gap-1 shrink-0">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Salin File</span>
-              </button>
-            </div>
-            <pre id="backendFileCode" class="p-4 text-[11px] sm:text-xs font-mono overflow-auto max-h-[410px] leading-relaxed whitespace-pre"></pre>
-          </div>
-        </div>
-      </div>
-
-      <!-- API & FCM Configuration Generator -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
-              Pengaturan Koneksi Backend & Generator Uji API
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Simpan URL API dan API key server Anda untuk membuat perintah uji <code>curl</code> siap pakai.</p>
-          </div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold shrink-0">
-            Mode Simulasi Lokal
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Base URL Backend API</label>
-            <input id="cfgApiUrl" type="text" placeholder="https://api.kreditlock-anda.com" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ADMIN_API_KEY</label>
-            <input id="cfgApiKey" type="text" placeholder="ganti_dengan_api_key_rahasia" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Hari Auto-Lock Tunggakan</label>
-            <input id="cfgLockDays" type="number" min="1" max="90" value="7" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="btnSaveBackendCfg" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
-            <i data-lucide="save" class="w-3.5 h-3.5"></i>
-            <span>Simpan & Buat Perintah Uji</span>
-          </button>
-          <button data-copy="curlTestOutput" class="copy-btn px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
-            <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
-            <span>Salin Perintah cURL</span>
-          </button>
-        </div>
-
-        <pre id="curlTestOutput" class="bg-slate-900 text-emerald-300 rounded-xl p-3.5 text-[11px] font-mono overflow-x-auto leading-relaxed"></pre>
       </div>
     </section>
   </main>
 
-  <!-- Modal: Remote Lock Confirmation -->
-  <div id="lockModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
-            <i data-lucide="lock" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Kunci Perangkat Jarak Jauh</h3>
-            <p id="lockModalSubtitle" class="text-xs text-slate-500"></p>
-          </div>
-        </div>
-        <button id="closeLockModal" class="text-slate-400 hover:text-slate-600 p-1">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pesan yang Ditampilkan di Layar Terkunci</label>
-        <textarea id="lockReasonInput" rows="3" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
-      </div>
-      <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
-        Perangkat akan langsung masuk ke mode <strong>Kiosk Lock</strong>. Pengguna tetap dapat melakukan panggilan darurat (112) atau membayar tagihan untuk membuka kunci otomatis.
-      </div>
+  <!-- MODAL LOCK -->
+  <div id="lockModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Kunci Perangkat Jarak Jauh</h3>
+      <p id="lockSub" class="text-xs text-slate-500"></p>
+      <textarea id="lockMsgInput" rows="3" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200"></textarea>
       <div class="flex justify-end gap-2">
-        <button id="cancelLockBtn" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
-        <button id="confirmLockBtn" class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition flex items-center gap-1.5">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          Kunci Sekarang
-        </button>
+        <button id="cancelLock" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-xl">Batal</button>
+        <button id="confirmLock" class="px-4 py-2 text-xs font-semibold bg-rose-600 text-white rounded-xl">Kirim LOCK</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Simulated In-Phone Payment -->
-  <div id="payModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
-      <div class="flex items-start justify-between">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Simulasi Pembayaran QRIS</h3>
-          <p id="payModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
-        <button id="closePayModal" class="text-slate-400 hover:text-slate-600 p-1">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-col items-center gap-2 text-center">
-        <div class="w-32 h-32 bg-white border-2 border-slate-900 rounded-xl p-2 grid grid-cols-5 grid-rows-5 gap-1">
-          <div class="bg-slate-900 col-span-2 row-span-2 rounded-sm"></div>
-          <div class="bg-slate-200"></div>
-          <div class="bg-slate-900 col-span-2 row-span-2 rounded-sm"></div>
-          <div class="bg-slate-900"></div>
-          <div class="bg-slate-900"></div>
-          <div class="bg-slate-200"></div>
-          <div class="bg-slate-900"></div>
-          <div class="bg-slate-200"></div>
-          <div class="bg-slate-900"></div>
-          <div class="bg-slate-900 col-span-2 row-span-2 rounded-sm"></div>
-          <div class="bg-slate-900"></div>
-          <div class="bg-slate-200"></div>
-          <div class="bg-slate-900"></div>
-          <div class="bg-slate-200"></div>
-          <div class="bg-slate-900"></div>
-          <div class="bg-slate-900"></div>
-          <div class="bg-slate-900"></div>
-        </div>
-        <div class="text-xs text-slate-500">Total Tagihan</div>
-        <div id="payModalAmount" class="text-xl font-bold text-slate-900"></div>
-        <div class="text-[11px] text-slate-400">VA: 8809 0812 9921 0042</div>
-      </div>
-      <button id="confirmPayBtn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2">
-        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-        <span>Konfirmasi Pembayaran Lunas</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = "kreditlock_state_v1";
+    const TOKEN_KEY = "kl_live_jwt";
+    const URL_KEY = "kl_live_api_url";
+    const USER_KEY = "kl_live_admin";
 
-    function fmtRp(num) {
-      return "Rp " + Math.round(Number(num) || 0).toLocaleString("id-ID");
+    let apiUrl = (safeGet(URL_KEY) || "").replace(/\/$/, "");
+    let token = safeGet(TOKEN_KEY) || "";
+    let adminInfo = null;
+    try { adminInfo = JSON.parse(safeGet(USER_KEY) || "null"); } catch (e) {}
+
+    let contracts = [];
+    let selectedId = null;
+    let activeFilter = "ALL";
+    let pendingLockImei = null;
+
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function safeDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    function fmtRp(n) { return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID"); }
+    function fmtDate(d) {
+      if (!d) return "-";
+      return new Date(d).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
-    function nowTimeStr() {
-      const d = new Date();
-      return d.toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
-    }
-
-    function buildSchedule(principal, interestPct, tenor, startMonthOffset, paidCount) {
-      const totalInterest = principal * (interestPct / 100) * tenor;
-      const monthly = Math.ceil((principal + totalInterest) / tenor / 1000) * 1000;
-      const list = [];
-      const base = new Date();
-      base.setDate(15);
-      for (let i = 1; i <= tenor; i++) {
-        const d = new Date(base);
-        d.setMonth(d.getMonth() + startMonthOffset + (i - 1));
-        const dueDate = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-        const isPaid = i <= paidCount;
-        const isOverdue = !isPaid && d < new Date();
-        list.push({
-          number: i,
-          amount: monthly,
-          dueDate,
-          status: isPaid ? "paid" : (isOverdue ? "overdue" : "unpaid")
-        });
-      }
-      return { monthly, list };
-    }
-
-    function getDefaultState() {
-      const s1 = buildSchedule(4999000, 1.5, 6, -3, 1);
-      const s2 = buildSchedule(7500000, 1.2, 12, -2, 1);
-      const s3 = buildSchedule(3499000, 1.5, 6, -1, 2);
-      const s4 = buildSchedule(2800000, 1.0, 3, -4, 3);
-
-      return {
-        selectedId: "KL-1001",
-        activeFilter: "all",
-        searchQuery: "",
-        activeTab: "dashboard",
-        devices: [
-          {
-            id: "KL-1001",
-            name: "Rizky Pratama",
-            phone: "0812-8834-1120",
-            nik: "3210012204950003",
-            model: "Samsung Galaxy A55 5G",
-            imei: "354982104432198",
-            price: 5999000,
-            dp: 1000000,
-            tenor: 6,
-            interestPct: 1.5,
-            monthly: s1.monthly,
-            schedule: s1.list,
-            status: "locked", // active | overdue | locked | paid
-            lockMessage: "Cicilan ke-2 & ke-3 melewati jatuh tempo. Segera lakukan pembayaran untuk membuka akses perangkat Anda.",
-            warningMessage: "",
-            battery: 68,
-            lastSync: "Baru saja"
-          },
-          {
-            id: "KL-1002",
-            name: "Siti Rahmawati",
-            phone: "0857-2201-9941",
-            nik: "3210085509980007",
-            model: "Samsung Galaxy S24 FE",
-            imei: "359102883410221",
-            price: 9000000,
-            dp: 1500000,
-            tenor: 12,
-            interestPct: 1.2,
-            monthly: s2.monthly,
-            schedule: s2.list,
-            status: "overdue",
-            lockMessage: "",
-            warningMessage: "Pengingat: Angsuran ke-2 Anda telah melewati jatuh tempo. Harap bayar dalam 1x24 jam agar perangkat tidak terkunci otomatis.",
-            battery: 84,
-            lastSync: "2 menit lalu"
-          },
-          {
-            id: "KL-1003",
-            name: "Dedi Kurniawan",
-            phone: "0813-4490-7712",
-            nik: "3210141103920001",
-            model: "Xiaomi Redmi Note 14 Pro",
-            imei: "867412093381455",
-            price: 4299000,
-            dp: 800000,
-            tenor: 6,
-            interestPct: 1.5,
-            monthly: s3.monthly,
-            schedule: s3.list,
-            status: "active",
-            lockMessage: "",
-            warningMessage: "",
-            battery: 91,
-            lastSync: "5 menit lalu"
-          },
-          {
-            id: "KL-1004",
-            name: "Nadia Putri",
-            phone: "0878-6612-3044",
-            nik: "3210054408990002",
-            model: "OPPO Reno12 F 5G",
-            imei: "865903112204889",
-            price: 3800000,
-            dp: 1000000,
-            tenor: 3,
-            interestPct: 1.0,
-            monthly: s4.monthly,
-            schedule: s4.list,
-            status: "paid",
-            lockMessage: "",
-            warningMessage: "",
-            battery: 52,
-            lastSync: "12 menit lalu"
-          }
-        ],
-        logs: [
-          { time: "Hari ini, 14:40", type: "lock", device: "Rizky Pratama • Galaxy A55 5G", detail: "Perangkat dikunci otomatis (menunggak > 7 hari)." },
-          { time: "Hari ini, 13:15", type: "warning", device: "Siti Rahmawati • Galaxy S24 FE", detail: "Push notifikasi pengingat jatuh tempo terkirim." },
-          { time: "Kemarin, 10:22", type: "payment", device: "Nadia Putri • OPPO Reno12 F 5G", detail: "Angsuran terakhir lunas. Kunci DPC dilepas permanen." }
-        ]
-      };
-    }
-
-    let state = loadState();
-    let pendingLockId = null;
-    let pendingPayId = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.devices) && parsed.devices.length > 0) {
-            return parsed;
-          }
-        }
-      } catch (e) {}
-      return getDefaultState();
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function addLog(type, device, detail) {
-      state.logs.unshift({
-        time: nowTimeStr(),
-        type,
-        device: `${device.name} • ${device.model}`,
-        detail
-      });
-      if (state.logs.length > 50) state.logs.pop();
-    }
-
-    function showToast(msg, tone = "info") {
-      const container = document.getElementById("toastContainer");
+    function toast(msg, tone = "info") {
+      const cls = { success: "bg-emerald-600", danger: "bg-rose-600", warning: "bg-amber-500", info: "bg-slate-900" }[tone] || "bg-slate-900";
       const el = document.createElement("div");
-      const colors = {
-        success: "bg-emerald-600 text-white",
-        danger: "bg-rose-600 text-white",
-        warning: "bg-amber-500 text-white",
-        info: "bg-slate-900 text-white"
-      };
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colors[tone] || colors.info}`;
+      el.className = `pointer-events-auto ${cls} text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg`;
       el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transform = "translateY(8px)";
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
+      document.getElementById("toastBox").appendChild(el);
+      setTimeout(() => el.remove(), 3200);
     }
 
-    function getDeviceStats(device) {
-      const paidCount = device.schedule.filter(s => s.status === "paid").length;
-      const overdueItems = device.schedule.filter(s => s.status === "overdue");
-      const nextUnpaid = device.schedule.find(s => s.status !== "paid") || null;
-      const remaining = device.schedule.filter(s => s.status !== "paid").reduce((sum, s) => sum + s.amount, 0);
-      return { paidCount, overdueItems, nextUnpaid, remaining };
+    async function apiFetch(path, options = {}) {
+      const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${apiUrl}${path}`, Object.assign({}, options, { headers }));
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && path !== "/api/auth/login") {
+        logout("Sesi login berakhir, silakan masuk kembali.");
+        throw new Error(data.error || "Unauthorized");
+      }
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
     }
 
-    function statusBadge(status) {
-      const map = {
-        active: { label: "Aktif Lancar", cls: "bg-emerald-50 text-emerald-700 border-emerald-200", dot: "bg-emerald-500" },
-        overdue: { label: "Menunggak", cls: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
-        locked: { label: "Terkunci", cls: "bg-rose-50 text-rose-700 border-rose-200", dot: "bg-rose-500" },
-        paid: { label: "Lunas", cls: "bg-slate-100 text-slate-600 border-slate-200", dot: "bg-slate-400" }
+    function badge(status) {
+      const m = {
+        ACTIVE: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        OVERDUE: "bg-amber-50 text-amber-700 border-amber-200",
+        LOCKED: "bg-rose-50 text-rose-700 border-rose-200",
+        PAID: "bg-slate-100 text-slate-600 border-slate-200"
       };
-      const cfg = map[status] || map.active;
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cfg.cls}">
-        <span class="w-1.5 h-1.5 rounded-full ${cfg.dot}"></span>${cfg.label}
-      </span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${m[status] || m.ACTIVE}">${status}</span>`;
     }
 
-    function renderKPIs() {
-      const totalActive = state.devices.filter(d => d.status !== "paid").length;
-      const lockedCount = state.devices.filter(d => d.status === "locked").length;
-      const overdueCount = state.devices.filter(d => d.status === "overdue").length;
-      const totalReceivable = state.devices.reduce((acc, d) => acc + getDeviceStats(d).remaining, 0);
+    async function loadDashboard() {
+      try {
+        const res = await apiFetch("/api/contracts");
+        contracts = res.data || [];
+        if (!selectedId && contracts.length) selectedId = contracts[0].id;
+        renderDashboard();
+      } catch (err) {
+        toast("Gagal memuat kontrak: " + err.message, "danger");
+      }
+    }
 
-      const cards = [
-        { label: "Kontrak Aktif", value: totalActive, sub: `dari ${state.devices.length} total unit`, icon: "smartphone", color: "text-indigo-600 bg-indigo-50" },
-        { label: "Total Piutang", value: fmtRp(totalReceivable), sub: "sisa cicilan berjalan", icon: "wallet", color: "text-emerald-600 bg-emerald-50" },
-        { label: "HP Terkunci", value: lockedCount, sub: "mode Kiosk Lock aktif", icon: "lock", color: "text-rose-600 bg-rose-50" },
-        { label: "Menunggak", value: overdueCount, sub: "perlu tindak lanjut", icon: "alert-triangle", color: "text-amber-600 bg-amber-50" }
-      ];
+    async function loadLogs() {
+      try {
+        const cmd = document.getElementById("logFilter").value;
+        const res = await apiFetch(`/api/logs?command=${encodeURIComponent(cmd)}`);
+        const rows = res.data || [];
+        document.getElementById("logsBody").innerHTML = rows.length ? rows.map(l => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${fmtDate(l.created_at)}</td>
+            <td class="px-4 py-3 font-bold text-xs">${l.command}</td>
+            <td class="px-4 py-3 text-xs">${l.full_name} • ${l.device_model}</td>
+            <td class="px-4 py-3 text-xs font-mono">${l.delivery_status}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${l.reason || "-"}</td>
+          </tr>
+        `).join("") : `<tr><td colspan="5" class="px-4 py-8 text-center text-xs text-slate-500">Belum ada log aktivitas.</td></tr>`;
+      } catch (err) {
+        toast("Gagal memuat log: " + err.message, "danger");
+      }
+    }
 
-      document.getElementById("kpiContainer").innerHTML = cards.map(c => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs font-medium text-slate-500">${c.label}</div>
-            <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1 truncate">${c.value}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${c.sub}</div>
-          </div>
-          <div class="w-9 h-9 rounded-xl ${c.color} flex items-center justify-center shrink-0">
-            <i data-lucide="${c.icon}" class="w-4 h-4"></i>
-          </div>
+    function renderDashboard() {
+      const active = contracts.filter(c => c.status !== "PAID").length;
+      const locked = contracts.filter(c => c.status === "LOCKED").length;
+      const overdue = contracts.filter(c => c.status === "OVERDUE").length;
+      const receivable = contracts.reduce((sum, c) => {
+        const rem = (c.installments || []).filter(i => i.status !== "PAID").reduce((s, i) => s + Number(i.amount), 0);
+        return sum + rem;
+      }, 0);
+
+      document.getElementById("kpiRow").innerHTML = [
+        ["Kontrak Aktif", active],
+        ["Total Piutang", fmtRp(receivable)],
+        ["HP Terkunci", locked],
+        ["Menunggak", overdue]
+      ].map(([l, v]) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">${l}</div>
+          <div class="text-xl font-bold text-slate-900 mt-1 truncate">${v}</div>
         </div>
       `).join("");
-    }
 
-    function renderFilters() {
-      const filters = [
-        { id: "all", label: "Semua" },
-        { id: "active", label: "Aktif" },
-        { id: "overdue", label: "Menunggak" },
-        { id: "locked", label: "Terkunci" },
-        { id: "paid", label: "Lunas" }
-      ];
-      document.getElementById("filterPills").innerHTML = filters.map(f => {
-        const count = f.id === "all" ? state.devices.length : state.devices.filter(d => d.status === f.id).length;
-        const active = state.activeFilter === f.id;
-        return `<button data-filter="${f.id}" class="filter-btn px-3 py-1 rounded-full text-xs font-medium border transition ${active ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}">${f.label} (${count})</button>`;
-      }).join("");
-    }
+      const statuses = ["ALL", "ACTIVE", "OVERDUE", "LOCKED", "PAID"];
+      document.getElementById("filterPills").innerHTML = statuses.map(s => `
+        <button data-f="${s}" class="f-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border ${activeFilter === s ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200"}">${s}</button>
+      `).join("");
 
-    function getFilteredDevices() {
-      const q = state.searchQuery.trim().toLowerCase();
-      return state.devices.filter(d => {
-        if (state.activeFilter !== "all" && d.status !== state.activeFilter) return false;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = contracts.filter(c => {
+        if (activeFilter !== "ALL" && c.status !== activeFilter) return false;
         if (!q) return true;
-        return d.name.toLowerCase().includes(q) || d.imei.includes(q) || d.model.toLowerCase().includes(q) || d.id.toLowerCase().includes(q);
+        return `${c.full_name} ${c.imei} ${c.device_model} ${c.contract_code}`.toLowerCase().includes(q);
       });
-    }
 
-    function renderDeviceList() {
-      const list = getFilteredDevices();
-      document.getElementById("deviceCountLabel").textContent = `${list.length} perangkat`;
-      const container = document.getElementById("deviceList");
-      if (!list.length) {
-        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Tidak ada perangkat yang cocok dengan pencarian.</div>`;
+      document.getElementById("contractList").innerHTML = filtered.length ? filtered.map(c => `
+        <button data-id="${c.id}" class="c-row w-full text-left px-4 py-3 hover:bg-slate-50 ${c.id === selectedId ? "bg-indigo-50/70 border-l-4 border-l-indigo-600" : "border-l-4 border-l-transparent"}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-slate-900">${c.full_name}</span>
+            ${badge(c.status)}
+          </div>
+          <div class="text-xs text-slate-500 mt-0.5 font-mono">${c.device_model} • ${c.imei}</div>
+        </button>
+      `).join("") : `<div class="p-8 text-center text-xs text-slate-500">Belum ada kontrak yang cocok.</div>`;
+
+      const sel = contracts.find(c => c.id === selectedId) || filtered[0];
+      const dp = document.getElementById("detailPanel");
+      if (!sel) {
+        dp.innerHTML = `<div class="text-sm text-slate-500 py-8 text-center">Pilih kontrak atau tambahkan kontrak baru di tab Tambah Kredit.</div>`;
         return;
       }
-      container.innerHTML = list.map(d => {
-        const st = getDeviceStats(d);
-        const selected = d.id === state.selectedId;
-        return `
-          <button data-select="${d.id}" class="device-row w-full text-left px-4 py-3.5 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${selected ? "bg-indigo-50/70 border-l-4 border-l-indigo-600" : "hover:bg-slate-50 border-l-4 border-l-transparent"}">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-semibold text-sm text-slate-900">${d.name}</span>
-                ${statusBadge(d.status)}
-              </div>
-              <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2">
-                <span>${d.model}</span>
-                <span class="text-slate-300">•</span>
-                <span class="font-mono">IMEI ${d.imei}</span>
-              </div>
-            </div>
-            <div class="sm:text-right shrink-0">
-              <div class="text-xs font-semibold text-slate-800">${d.status === "paid" ? "Rp 0" : fmtRp(st.remaining)}</div>
-              <div class="text-[11px] text-slate-500">${st.paidCount}/${d.tenor} cicilan lunas</div>
-            </div>
-          </button>
-        `;
-      }).join("");
-    }
+      selectedId = sel.id;
+      const insts = sel.installments || [];
+      const paid = insts.filter(i => i.status === "PAID").length;
 
-    function renderSelectedDevicePanel() {
-      const d = state.devices.find(x => x.id === state.selectedId) || state.devices[0];
-      const panel = document.getElementById("selectedDevicePanel");
-      if (!d) {
-        panel.innerHTML = `<div class="text-sm text-slate-500">Pilih perangkat untuk melihat detail kontrak.</div>`;
-        return;
-      }
-      state.selectedId = d.id;
-      const st = getDeviceStats(d);
-      const isLocked = d.status === "locked";
-      const isPaid = d.status === "paid";
-
-      panel.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 pb-4">
+      dp.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-base font-bold text-slate-900">${d.name}</h3>
-              <span class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${d.id}</span>
-              ${statusBadge(d.status)}
+              <h3 class="text-base font-bold text-slate-900">${sel.full_name}</h3>
+              ${badge(sel.status)}
             </div>
-            <p class="text-xs text-slate-500 mt-1">${d.model} • IMEI: <span class="font-mono text-slate-700">${d.imei}</span> • HP: ${d.phone}</p>
-          </div>
-          <div class="text-left sm:text-right">
-            <div class="text-[11px] text-slate-500">Sisa Kewajiban</div>
-            <div class="text-lg font-bold text-slate-900">${fmtRp(st.remaining)}</div>
+            <p class="text-xs text-slate-500 mt-1">${sel.device_model} • IMEI: <span class="font-mono">${sel.imei}</span> • HP: ${sel.phone}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Kode: ${sel.contract_code} • FCM Token: ${sel.fcm_token ? "Terdaftar" : "Belum enroll di HP"}</p>
           </div>
         </div>
-
-        <!-- Remote Action Controls -->
-        <div class="flex flex-wrap gap-2">
-          ${!isPaid && !isLocked ? `
-            <button data-action="open-lock" data-id="${d.id}" class="action-btn px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-              Kunci Jarak Jauh
-            </button>
+        <div class="flex flex-wrap gap-2 py-4">
+          ${sel.status !== "PAID" && sel.status !== "LOCKED" ? `<button data-cmd="LOCK" data-imei="${sel.imei}" class="cmd-btn px-3.5 py-2 bg-rose-600 text-white text-xs font-semibold rounded-xl">Kunci Jarak Jauh</button>` : ""}
+          ${sel.status === "LOCKED" ? `<button data-cmd="UNLOCK" data-imei="${sel.imei}" class="cmd-btn px-3.5 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-xl">Buka Kunci</button>` : ""}
+          ${sel.status !== "PAID" ? `
+            <button data-cmd="WARN" data-imei="${sel.imei}" class="cmd-btn px-3.5 py-2 bg-amber-100 text-amber-800 text-xs font-semibold rounded-xl">Kirim Peringatan</button>
+            <button data-pay="${sel.id}" class="pay-btn px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Catat Bayar Cicilan</button>
+            <button data-cmd="RELEASE" data-imei="${sel.imei}" class="cmd-btn px-3.5 py-2 bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl">Lepas DPC (Lunas)</button>
           ` : ""}
-          ${isLocked ? `
-            <button data-action="unlock" data-id="${d.id}" class="action-btn px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
-              Buka Kunci HP
-            </button>
-          ` : ""}
-          ${!isPaid ? `
-            <button data-action="warn" data-id="${d.id}" class="action-btn px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
-              <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-              Kirim Peringatan
-            </button>
-            <button data-action="pay" data-id="${d.id}" class="action-btn px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
-              Catat Bayar Cicilan
-            </button>
-          ` : `
-            <div class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
-              <i data-lucide="badge-check" class="w-4 h-4"></i>
-              Kontrak Lunas — Akses DPC Dilepas
-            </div>
-          `}
         </div>
-
-        <!-- Installment Schedule Grid -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h4 class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Jadwal Angsuran (${st.paidCount}/${d.tenor} Lunas)</h4>
-            <span class="text-xs text-slate-500">DP: ${fmtRp(d.dp)}</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-            ${d.schedule.map(s => {
-              const cls = s.status === "paid"
-                ? "bg-emerald-50/60 border-emerald-200 text-emerald-900"
-                : (s.status === "overdue" ? "bg-rose-50/70 border-rose-200 text-rose-900" : "bg-slate-50 border-slate-200 text-slate-800");
-              const badge = s.status === "paid" ? "Lunas" : (s.status === "overdue" ? "Terlambat" : "Belum");
-              return `
-                <div class="rounded-xl border p-2.5 text-xs ${cls}">
-                  <div class="flex items-center justify-between font-semibold">
-                    <span>Bulan ${s.number}</span>
-                    <span class="text-[10px] uppercase tracking-wider">${badge}</span>
-                  </div>
-                  <div class="font-bold mt-1">${fmtRp(s.amount)}</div>
-                  <div class="text-[10px] opacity-75 mt-0.5">Jatuh tempo: ${s.dueDate}</div>
-                </div>
-              `;
-            }).join("")}
-          </div>
+        <div class="text-xs font-semibold text-slate-700 mb-2">Jadwal Angsuran (${paid}/${insts.length} Lunas)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+          ${insts.map(i => `
+            <div class="p-2.5 rounded-xl border text-xs ${i.status === "PAID" ? "bg-emerald-50 border-emerald-200" : (i.status === "OVERDUE" ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200")}">
+              <div class="flex justify-between font-semibold"><span>Bulan ${i.installment_no}</span><span>${i.status}</span></div>
+              <div class="font-bold mt-1">${fmtRp(i.amount)}</div>
+              <div class="text-[10px] text-slate-500">Jatuh tempo: ${i.due_date}</div>
+            </div>
+          `).join("")}
         </div>
       `;
     }
 
-    function renderPhoneSimulator() {
-      const d = state.devices.find(x => x.id === state.selectedId) || state.devices[0];
-      const screen = document.getElementById("phoneScreen");
-      const meta = document.getElementById("phoneMetaLabel");
-      if (!d) return;
-
-      const st = getDeviceStats(d);
-      const timeText = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      meta.textContent = `${d.model} • Baterai ${d.battery}% • Sinkronisasi: ${d.lastSync}`;
-
-      if (d.status === "locked") {
-        const overdueTotal = st.overdueItems.length > 0
-          ? st.overdueItems.reduce((sum, x) => sum + x.amount, 0)
-          : (st.nextUnpaid ? st.nextUnpaid.amount : d.monthly);
-
-        screen.innerHTML = `
-          <div class="flex-1 bg-gradient-to-b from-rose-950 via-slate-950 to-slate-950 text-white flex flex-col justify-between p-4">
-            <div>
-              <div class="flex items-center justify-between text-[10px] text-rose-200/80 mb-1">
-                <span>${timeText}</span>
-                <span class="flex items-center gap-1">
-                  <i data-lucide="wifi" class="w-3 h-3"></i>
-                  <span>${d.battery}%</span>
-                </span>
-              </div>
-              <div class="phone-notch mb-4"><div class="phone-camera"></div></div>
-
-              <div class="flex flex-col items-center text-center mt-2">
-                <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center mb-3">
-                  <i data-lucide="shield-alert" class="w-9 h-9 text-rose-400"></i>
-                </div>
-                <div class="text-[11px] font-semibold uppercase tracking-widest text-rose-300">KreditLock Security</div>
-                <h4 class="text-lg font-bold mt-1 leading-tight">Perangkat Terkunci</h4>
-                <p class="text-[11px] text-slate-300 mt-2 leading-relaxed">${d.lockMessage || "Silakan lunasi angsuran tertunggak untuk mengaktifkan kembali perangkat Anda."}</p>
-              </div>
-
-              <div class="mt-4 rounded-xl bg-white/10 border border-white/15 p-3 text-left space-y-1.5 text-[11px]">
-                <div class="flex justify-between"><span class="text-slate-300">ID Kontrak</span><span class="font-mono font-semibold">${d.id}</span></div>
-                <div class="flex justify-between"><span class="text-slate-300">IMEI</span><span class="font-mono">${d.imei}</span></div>
-                <div class="flex justify-between pt-1.5 border-t border-white/10"><span class="text-rose-200 font-medium">Tagihan Harus Dibayar</span><span class="font-bold text-white">${fmtRp(overdueTotal)}</span></div>
-              </div>
-            </div>
-
-            <div class="space-y-2 mt-4">
-              <button data-action="phone-pay" data-id="${d.id}" class="action-btn w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-lg">
-                <i data-lucide="qr-code" class="w-4 h-4"></i>
-                Bayar Sekarang (Auto-Unlock)
-              </button>
-              <div class="grid grid-cols-2 gap-2">
-                <button data-action="emergency-call" class="action-btn py-2 bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium rounded-xl transition flex items-center justify-center gap-1">
-                  <i data-lucide="phone-call" class="w-3.5 h-3.5 text-rose-300"></i>
-                  Darurat 112
-                </button>
-                <button data-action="cs-call" class="action-btn py-2 bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium rounded-xl transition flex items-center justify-center gap-1">
-                  <i data-lucide="headset" class="w-3.5 h-3.5 text-indigo-300"></i>
-                  Hubungi CS
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      } else {
-        const bgGrad = d.status === "paid"
-          ? "from-emerald-900 via-slate-900 to-slate-950"
-          : "from-indigo-900 via-slate-900 to-slate-950";
-        const appIcons = [
-          { name: "Telepon", icon: "phone", color: "bg-emerald-500" },
-          { name: "Pesan", icon: "message-circle", color: "bg-sky-500" },
-          { name: "Kamera", icon: "camera", color: "bg-rose-500" },
-          { name: "Galeri", icon: "image", color: "bg-amber-500" },
-          { name: "Browser", icon: "globe", color: "bg-indigo-500" },
-          { name: "Pengaturan", icon: "settings", color: "bg-slate-600" }
-        ];
-        screen.innerHTML = `
-          <div class="flex-1 bg-gradient-to-b ${bgGrad} text-white flex flex-col justify-between p-4">
-            <div>
-              <div class="flex items-center justify-between text-[10px] text-white/80 mb-1">
-                <span>${timeText}</span>
-                <span class="flex items-center gap-1">
-                  <i data-lucide="wifi" class="w-3 h-3"></i>
-                  <span>${d.battery}%</span>
-                </span>
-              </div>
-              <div class="phone-notch mb-5"><div class="phone-camera"></div></div>
-
-              ${d.warningMessage ? `
-                <div class="mb-3 rounded-xl bg-amber-500/95 text-slate-950 p-2.5 shadow-lg text-[11px] leading-snug">
-                  <div class="font-bold flex items-center gap-1 mb-0.5">
-                    <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-                    Peringatan KreditLock
-                  </div>
-                  <p>${d.warningMessage}</p>
-                </div>
-              ` : ""}
-
-              <div class="text-center my-4">
-                <div class="text-3xl font-light tracking-tight">${timeText}</div>
-                <div class="text-[11px] text-white/60 mt-0.5">${new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" })}</div>
-              </div>
-
-              <!-- Finance Widget -->
-              <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3 mb-4 space-y-1.5">
-                <div class="flex items-center justify-between text-[11px]">
-                  <span class="font-semibold flex items-center gap-1 text-indigo-200">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                    KreditLock ${d.status === "paid" ? "Lunas" : "Aktif"}
-                  </span>
-                  <span class="text-white/70">${st.paidCount}/${d.tenor}</span>
-                </div>
-                ${d.status === "paid" ? `
-                  <div class="text-[11px] text-emerald-300 font-medium">Selamat! Perangkat ini sepenuhnya milik Anda.</div>
-                ` : `
-                  <div class="text-xs font-bold">${fmtRp(st.nextUnpaid ? st.nextUnpaid.amount : d.monthly)}</div>
-                  <div class="text-[10px] text-white/70">Jatuh tempo berikutnya: ${st.nextUnpaid ? st.nextUnpaid.dueDate : "-"}</div>
-                `}
-              </div>
-
-              <!-- App Grid -->
-              <div class="grid grid-cols-3 gap-3 mt-2">
-                ${appIcons.map(a => `
-                  <div class="flex flex-col items-center gap-1">
-                    <div class="w-11 h-11 rounded-2xl ${a.color} flex items-center justify-center shadow-md">
-                      <i data-lucide="${a.icon}" class="w-5 h-5 text-white"></i>
-                    </div>
-                    <span class="text-[10px] text-white/80">${a.name}</span>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-
-            <div class="w-24 h-1 bg-white/30 rounded-full mx-auto mt-4"></div>
-          </div>
-        `;
-      }
+    function logout(reason) {
+      token = "";
+      safeDel(TOKEN_KEY);
+      safeDel(USER_KEY);
+      document.getElementById("loginScreen").classList.remove("hidden");
+      if (reason) toast(reason, "warning");
     }
 
-    function renderLogs() {
-      const filter = document.getElementById("logFilter").value;
-      const rows = state.logs.filter(l => filter === "all" || l.type === filter);
-      const badgeMap = {
-        lock: { label: "LOCK", cls: "bg-rose-100 text-rose-700" },
-        unlock: { label: "UNLOCK", cls: "bg-emerald-100 text-emerald-700" },
-        payment: { label: "BAYAR", cls: "bg-indigo-100 text-indigo-700" },
-        warning: { label: "WARN", cls: "bg-amber-100 text-amber-700" },
-        enroll: { label: "BARU", cls: "bg-slate-200 text-slate-800" }
-      };
-      const tbody = document.getElementById("logsTableBody");
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-xs text-slate-500">Belum ada log aktivitas untuk filter ini.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(l => {
-        const b = badgeMap[l.type] || badgeMap.enroll;
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${l.time}</td>
-            <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.cls}">${b.label}</span></td>
-            <td class="px-4 py-3 text-xs font-medium text-slate-800 whitespace-nowrap">${l.device}</td>
-            <td class="px-4 py-3 text-xs text-slate-600">${l.detail}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function updateEnrollPreview() {
-      const price = Number(document.getElementById("inPrice").value) || 0;
-      const dp = Number(document.getElementById("inDp").value) || 0;
-      const tenor = Number(document.getElementById("inTenor").value) || 12;
-      const rate = Number(document.getElementById("inInterest").value) || 0;
-      const principal = Math.max(0, price - dp);
-      const totalInterest = principal * (rate / 100) * tenor;
-      const monthly = Math.ceil((principal + totalInterest) / tenor / 1000) * 1000;
-      const totalPay = monthly * tenor + dp;
-
-      document.getElementById("enrollPreview").innerHTML = `
-        <div class="flex justify-between text-sm"><span class="text-slate-400">Pokok Pinjaman</span><span class="font-semibold">${fmtRp(principal)}</span></div>
-        <div class="flex justify-between text-sm"><span class="text-slate-400">Total Bunga (${tenor} bln)</span><span class="font-semibold">${fmtRp(totalInterest)}</span></div>
-        <div class="border-t border-slate-700 pt-3">
-          <div class="text-xs text-indigo-300">Estimasi Cicilan / Bulan</div>
-          <div class="text-2xl font-bold mt-0.5">${fmtRp(monthly)}</div>
-        </div>
-        <div class="flex justify-between text-xs text-slate-400 pt-1"><span>Total Harga Kredit</span><span>${fmtRp(totalPay)}</span></div>
-      `;
-    }
-
-    function randomImei() {
-      let s = "35";
-      for (let i = 0; i < 13; i++) s += Math.floor(Math.random() * 10);
-      return s;
-    }
-
-    function switchTab(tabId) {
-      state.activeTab = tabId;
-      ["dashboard", "enroll", "logs", "architecture"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabId);
-      });
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        const isAct = btn.dataset.tab === tabId;
-        btn.className = `nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5 ${isAct ? "bg-indigo-600 text-white" : "text-slate-300 hover:text-white hover:bg-slate-800"}`;
-      });
-      if (tabId === "logs") renderLogs();
-      if (tabId === "enroll") updateEnrollPreview();
-      lucide.createIcons();
-    }
-
-    function recordPayment(id, sourceLabel) {
-      const d = state.devices.find(x => x.id === id);
-      if (!d) return;
-      const next = d.schedule.find(s => s.status !== "paid");
-      if (!next) return;
-      next.status = "paid";
-      const remainingOverdue = d.schedule.some(s => s.status === "overdue");
-      const allPaid = d.schedule.every(s => s.status === "paid");
-      const wasLocked = d.status === "locked";
-
-      if (allPaid) {
-        d.status = "paid";
-        d.lockMessage = "";
-        d.warningMessage = "";
-      } else if (wasLocked || !remainingOverdue) {
-        d.status = "active";
-        d.lockMessage = "";
-        d.warningMessage = "";
-      } else {
-        d.status = "overdue";
-      }
-      d.lastSync = "Baru saja";
-
-      addLog("payment", d, `Angsuran ke-${next.number} (${fmtRp(next.amount)}) lunas via ${sourceLabel}.`);
-      if (wasLocked) {
-        addLog("unlock", d, "Auto-unlock berhasil setelah pembayaran terverifikasi.");
-        showToast(`Pembayaran berhasil! HP ${d.name} otomatis terbuka.`, "success");
-      } else {
-        showToast(`Angsuran ke-${next.number} (${d.name}) berhasil dicatat.`, "success");
-      }
-      saveState();
-      renderAll();
-    }
-
-    function renderAll() {
-      renderKPIs();
-      renderFilters();
-      renderDeviceList();
-      renderSelectedDevicePanel();
-      renderPhoneSimulator();
-      renderLogs();
-      lucide.createIcons();
-    }
-
-    // Event bindings
-    document.getElementById("mainNav").addEventListener("click", (e) => {
-      const btn = e.target.closest(".nav-btn");
-      if (btn) switchTab(btn.dataset.tab);
+    // Event listeners
+    document.getElementById("togglePwd").addEventListener("click", () => {
+      const p = document.getElementById("loginPassword");
+      p.type = p.type === "password" ? "text" : "password";
     });
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      state.searchQuery = e.target.value;
-      renderDeviceList();
-    });
-
-    document.getElementById("filterPills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-btn");
-      if (btn) {
-        state.activeFilter = btn.dataset.filter;
-        renderFilters();
-        renderDeviceList();
-      }
-    });
-
-    document.getElementById("deviceList").addEventListener("click", (e) => {
-      const row = e.target.closest(".device-row");
-      if (row) {
-        state.selectedId = row.dataset.select;
-        saveState();
-        renderDeviceList();
-        renderSelectedDevicePanel();
-        renderPhoneSimulator();
-        lucide.createIcons();
-      }
-    });
-
-    document.body.addEventListener("click", (e) => {
-      const btn = e.target.closest(".action-btn");
-      if (!btn) return;
-      const action = btn.dataset.action;
-      const id = btn.dataset.id;
-      const d = state.devices.find(x => x.id === id);
-
-      if (action === "open-lock" && d) {
-        pendingLockId = id;
-        document.getElementById("lockModalSubtitle").textContent = `${d.name} • ${d.model} (IMEI ${d.imei})`;
-        document.getElementById("lockReasonInput").value = d.lockMessage || "Pembayaran angsuran HP Anda melewati jatuh tempo. Segera lakukan pembayaran untuk membuka kunci perangkat.";
-        document.getElementById("lockModal").classList.remove("hidden");
-      } else if (action === "unlock" && d) {
-        const hasOverdue = d.schedule.some(s => s.status === "overdue");
-        d.status = hasOverdue ? "overdue" : "active";
-        d.lockMessage = "";
-        d.lastSync = "Baru saja";
-        addLog("unlock", d, "Perangkat dibuka kuncinya oleh Admin.");
-        saveState();
-        renderAll();
-        showToast(`Perangkat ${d.name} berhasil dibuka kuncinya.`, "success");
-      } else if (action === "warn" && d) {
-        d.warningMessage = "Pengingat Admin: Mohon segera lakukan pembayaran cicilan bulan ini agar perangkat Anda tetap aktif.";
-        d.lastSync = "Baru saja";
-        addLog("warning", d, "Push notifikasi peringatan pembayaran dikirim ke perangkat.");
-        saveState();
-        renderAll();
-        showToast(`Peringatan terkirim ke HP ${d.name}.`, "warning");
-      } else if (action === "pay" && d) {
-        recordPayment(id, "Admin Kasir");
-      } else if (action === "phone-pay" && d) {
-        const st = getDeviceStats(d);
-        const next = st.nextUnpaid;
-        if (!next) return;
-        pendingPayId = id;
-        document.getElementById("payModalSubtitle").textContent = `Angsuran ke-${next.number} • ${d.name}`;
-        document.getElementById("payModalAmount").textContent = fmtRp(next.amount);
-        document.getElementById("payModal").classList.remove("hidden");
-      } else if (action === "emergency-call") {
-        showToast("Menghubungi layanan darurat 112 (tetap aktif saat terkunci).", "info");
-      } else if (action === "cs-call") {
-        showToast("Menghubungi Customer Service KreditLock...", "info");
-      }
-    });
-
-    // Lock Modal Events
-    const closeLockModal = () => {
-      document.getElementById("lockModal").classList.add("hidden");
-      pendingLockId = null;
-    };
-    document.getElementById("closeLockModal").addEventListener("click", closeLockModal);
-    document.getElementById("cancelLockBtn").addEventListener("click", closeLockModal);
-    document.getElementById("confirmLockBtn").addEventListener("click", () => {
-      if (!pendingLockId) return;
-      const d = state.devices.find(x => x.id === pendingLockId);
-      if (d) {
-        d.status = "locked";
-        d.lockMessage = document.getElementById("lockReasonInput").value.trim() || "Perangkat terkunci karena tunggakan cicilan.";
-        d.lastSync = "Baru saja";
-        addLog("lock", d, `Kunci jarak jauh diaktifkan. Pesan: "${d.lockMessage}"`);
-        saveState();
-        renderAll();
-        showToast(`Perintah LOCK berhasil dikirim ke ${d.model}.`, "danger");
-      }
-      closeLockModal();
-    });
-
-    // Pay Modal Events
-    const closePayModal = () => {
-      document.getElementById("payModal").classList.add("hidden");
-      pendingPayId = null;
-    };
-    document.getElementById("closePayModal").addEventListener("click", closePayModal);
-    document.getElementById("confirmPayBtn").addEventListener("click", () => {
-      if (pendingPayId) {
-        recordPayment(pendingPayId, "QRIS Simulator");
-      }
-      closePayModal();
-    });
-
-    // Reset Demo
-    document.getElementById("btnResetDemo").addEventListener("click", () => {
-      state = getDefaultState();
-      saveState();
-      renderAll();
-      showToast("Data demo berhasil direset ke kondisi awal.", "info");
-    });
-
-    // Enroll Form Events
-    document.getElementById("btnGenImei").addEventListener("click", () => {
-      document.getElementById("inImei").value = randomImei();
-    });
-    ["inPrice", "inDp", "inTenor", "inInterest"].forEach(id => {
-      document.getElementById(id).addEventListener("input", updateEnrollPreview);
-    });
-    document.getElementById("enrollForm").addEventListener("submit", (e) => {
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("inName").value.trim();
-      const phone = document.getElementById("inPhone").value.trim();
-      const nik = document.getElementById("inNik").value.trim();
-      const model = document.getElementById("inModel").value.trim();
-      const imei = document.getElementById("inImei").value.trim();
-      const price = Number(document.getElementById("inPrice").value);
-      const dp = Number(document.getElementById("inDp").value);
-      const tenor = Number(document.getElementById("inTenor").value);
-      const interestPct = Number(document.getElementById("inInterest").value);
-
-      if (dp >= price) {
-        showToast("Uang muka (DP) harus lebih kecil dari harga HP.", "warning");
-        return;
-      }
-
-      const newId = `KL-${1001 + state.devices.length + Math.floor(Math.random() * 90)}`;
-      const sched = buildSchedule(price - dp, interestPct, tenor, 1, 0);
-      const device = {
-        id: newId,
-        name,
-        phone,
-        nik,
-        model,
-        imei,
-        price,
-        dp,
-        tenor,
-        interestPct,
-        monthly: sched.monthly,
-        schedule: sched.list,
-        status: "active",
-        lockMessage: "",
-        warningMessage: "",
-        battery: 95,
-        lastSync: "Baru saja"
-      };
-      state.devices.unshift(device);
-      state.selectedId = newId;
-      state.activeFilter = "all";
-      addLog("enroll", device, `Kontrak baru ${newId} aktif. Tenor ${tenor} bln @ ${fmtRp(sched.monthly)}.`);
-      saveState();
-      e.target.reset();
-      document.getElementById("inImei").value = randomImei();
-      document.getElementById("inPrice").value = 5999000;
-      document.getElementById("inDp").value = 1000000;
-      document.getElementById("inInterest").value = 1.5;
-      switchTab("dashboard");
-      renderAll();
-      showToast(`Kontrak ${newId} berhasil dibuat & IMEI terikat.`, "success");
-    });
-
-    // Log filter
-    document.getElementById("logFilter").addEventListener("change", renderLogs);
-
-    // Copy code snippets
-    document.querySelectorAll(".copy-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = document.getElementById(btn.dataset.copy);
-        if (!target) return;
-        const text = target.textContent;
-        const done = () => showToast("Kode berhasil disalin ke clipboard.", "success");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-        } else {
-          fallbackCopy(text, done);
-        }
-      });
-    });
-
-    function fallbackCopy(text, cb) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (e) {}
-      ta.remove();
-      cb();
-    }
-
-    // Backend + Database + FCM Embedded File Explorer
-    const BACKEND_FILES = {"docker-compose.yml": "services:\n  postgres:\n    image: postgres:16-alpine\n    container_name: kreditlock-db\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: kreditlock\n      POSTGRES_PASSWORD: kreditlock_secret\n      POSTGRES_DB: kreditlock_db\n    ports:\n      - \"5432:5432\"\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n      - ./backend/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U kreditlock -d kreditlock_db\"]\n      interval: 5s\n      timeout: 5s\n      retries: 5\n\n  api:\n    image: node:20-alpine\n    container_name: kreditlock-api\n    working_dir: /app\n    restart: unless-stopped\n    depends_on:\n      postgres:\n        condition: service_healthy\n    environment:\n      PORT: 3000\n      DATABASE_URL: postgres://kreditlock:kreditlock_secret@postgres:5432/kreditlock_db\n      ADMIN_API_KEY: ganti_dengan_api_key_rahasia\n      PAYMENT_WEBHOOK_SECRET: ganti_dengan_webhook_secret\n      FIREBASE_SERVICE_ACCOUNT_PATH: ./firebase-service-account.json\n      AUTO_LOCK_OVERDUE_DAYS: 7\n    volumes:\n      - ./backend:/app\n    ports:\n      - \"3000:3000\"\n    command: sh -c \"npm install && npm run start\"\n\nvolumes:\n  pgdata:\n", "backend/package.json": "{\n  \"name\": \"kreditlock-backend\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Backend REST API, PostgreSQL & FCM untuk KreditLock (kredit HP & remote device lock)\",\n  \"main\": \"src/app.js\",\n  \"scripts\": {\n    \"start\": \"node src/app.js\",\n    \"dev\": \"node --watch src/app.js\"\n  },\n  \"dependencies\": {\n    \"cors\": \"^2.8.5\",\n    \"dotenv\": \"^16.4.5\",\n    \"express\": \"^4.19.2\",\n    \"firebase-admin\": \"^12.3.0\",\n    \"helmet\": \"^7.1.0\",\n    \"node-cron\": \"^3.0.3\",\n    \"pg\": \"^8.12.0\"\n  }\n}\n", "backend/.env.example": "PORT=3000\nDATABASE_URL=postgres://kreditlock:kreditlock_secret@localhost:5432/kreditlock_db\nADMIN_API_KEY=ganti_dengan_api_key_rahasia\nPAYMENT_WEBHOOK_SECRET=ganti_dengan_webhook_secret\nFIREBASE_SERVICE_ACCOUNT_PATH=./firebase-service-account.json\nAUTO_LOCK_OVERDUE_DAYS=7\n", "backend/migrations/001_init.sql": "CREATE EXTENSION IF NOT EXISTS pgcrypto;\n\nCREATE TABLE IF NOT EXISTS customers (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  full_name VARCHAR(120) NOT NULL,\n  nik VARCHAR(16) UNIQUE NOT NULL,\n  phone VARCHAR(20) NOT NULL,\n  created_at TIMESTAMPTZ DEFAULT NOW()\n);\n\nCREATE TABLE IF NOT EXISTS contracts (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,\n  contract_code VARCHAR(30) UNIQUE NOT NULL,\n  device_model VARCHAR(100) NOT NULL,\n  imei VARCHAR(15) UNIQUE NOT NULL,\n  price NUMERIC(14,2) NOT NULL,\n  down_payment NUMERIC(14,2) NOT NULL,\n  tenor_months INT NOT NULL CHECK (tenor_months > 0),\n  interest_rate_pct NUMERIC(5,2) NOT NULL DEFAULT 1.50,\n  monthly_amount NUMERIC(14,2) NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', -- ACTIVE | OVERDUE | LOCKED | PAID\n  fcm_token TEXT,\n  battery_pct INT,\n  last_heartbeat TIMESTAMPTZ,\n  lock_message TEXT,\n  warning_message TEXT,\n  created_at TIMESTAMPTZ DEFAULT NOW()\n);\n\nCREATE TABLE IF NOT EXISTS installments (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  contract_id UUID NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,\n  installment_no INT NOT NULL,\n  due_date DATE NOT NULL,\n  amount NUMERIC(14,2) NOT NULL,\n  status VARCHAR(20) NOT NULL DEFAULT 'UNPAID', -- UNPAID | PAID | OVERDUE\n  paid_at TIMESTAMPTZ,\n  payment_ref VARCHAR(100),\n  UNIQUE (contract_id, installment_no)\n);\n\nCREATE TABLE IF NOT EXISTS device_command_logs (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  contract_id UUID NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,\n  command VARCHAR(20) NOT NULL, -- LOCK | UNLOCK | WARN | RELEASE | ENROLL | PAYMENT\n  reason TEXT,\n  delivery_status VARCHAR(20) NOT NULL DEFAULT 'SENT', -- SENT | SIMULATED | FAILED | ACKED\n  fcm_message_id TEXT,\n  executed_by VARCHAR(60) NOT NULL DEFAULT 'ADMIN',\n  created_at TIMESTAMPTZ DEFAULT NOW()\n);\n\nCREATE INDEX IF NOT EXISTS idx_contracts_imei ON contracts(imei);\nCREATE INDEX IF NOT EXISTS idx_contracts_status ON contracts(status);\nCREATE INDEX IF NOT EXISTS idx_installments_due ON installments(due_date, status);\n", "backend/src/app.js": "require(\"dotenv\").config();\nconst express = require(\"express\");\nconst cors = require(\"cors\");\nconst helmet = require(\"helmet\");\n\nconst { checkDatabase } = require(\"./config/db\");\nconst { initFirebase } = require(\"./config/firebase\");\nconst { startOverdueCron } = require(\"./jobs/overdueChecker\");\n\nconst contractsRoutes = require(\"./modules/contracts/contracts.routes\");\nconst devicesRoutes = require(\"./modules/devices/devices.routes\");\nconst paymentsRoutes = require(\"./modules/payments/payments.routes\");\nconst logsRoutes = require(\"./modules/logs/logs.routes\");\n\nconst app = express();\napp.use(helmet());\napp.use(cors());\napp.use(express.json());\n\napp.get(\"/health\", async (req, res) => {\n  try {\n    const dbTime = await checkDatabase();\n    res.json({ ok: true, dbTime });\n  } catch (err) {\n    res.status(500).json({ ok: false, error: err.message });\n  }\n});\n\napp.use(\"/api/contracts\", contractsRoutes);\napp.use(\"/api/devices\", devicesRoutes);\napp.use(\"/api/payments\", paymentsRoutes);\napp.use(\"/api/logs\", logsRoutes);\n\nconst port = Number(process.env.PORT || 3000);\napp.listen(port, () => {\n  initFirebase();\n  startOverdueCron();\n  console.log(`[KreditLock API] Berjalan di http://localhost:${port}`);\n});\n", "backend/src/config/db.js": "const { Pool } = require(\"pg\");\n\nconst pool = new Pool({\n  connectionString: process.env.DATABASE_URL\n});\n\npool.on(\"error\", (err) => {\n  console.error(\"[DB] Unexpected idle client error:\", err.message);\n});\n\nasync function checkDatabase() {\n  const res = await pool.query(\"SELECT NOW() AS now\");\n  return res.rows[0].now;\n}\n\nmodule.exports = { pool, checkDatabase };\n", "backend/src/config/firebase.js": "const fs = require(\"fs\");\nconst path = require(\"path\");\nconst admin = require(\"firebase-admin\");\n\nlet fcmReady = false;\n\nfunction initFirebase() {\n  if (fcmReady) return true;\n  const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;\n  if (!serviceAccountPath) {\n    console.warn(\"[FCM] FIREBASE_SERVICE_ACCOUNT_PATH belum diset. Mode simulasi aktif.\");\n    return false;\n  }\n\n  const resolved = path.resolve(process.cwd(), serviceAccountPath);\n  if (!fs.existsSync(resolved)) {\n    console.warn(`[FCM] File credential tidak ditemukan di ${resolved}. Mode simulasi aktif.`);\n    return false;\n  }\n\n  const serviceAccount = JSON.parse(fs.readFileSync(resolved, \"utf8\"));\n  admin.initializeApp({\n    credential: admin.credential.cert(serviceAccount)\n  });\n  fcmReady = true;\n  console.log(\"[FCM] Firebase Admin SDK aktif.\");\n  return true;\n}\n\nasync function sendDeviceCommand(fcmToken, payload) {\n  if (!fcmReady || !fcmToken) {\n    console.log(\"[FCM:SIMULATED]\", { hasToken: Boolean(fcmToken), payload });\n    return {\n      deliveryStatus: fcmReady ? \"FAILED\" : \"SIMULATED\",\n      messageId: null\n    };\n  }\n\n  try {\n    const messageId = await admin.messaging().send({\n      token: fcmToken,\n      android: {\n        priority: \"high\",\n        ttl: 60 * 60 * 1000\n      },\n      data: Object.fromEntries(\n        Object.entries(payload).map(([k, v]) => [k, String(v ?? \"\")])\n      )\n    });\n    return { deliveryStatus: \"SENT\", messageId };\n  } catch (err) {\n    console.error(\"[FCM] Gagal kirim push:\", err.message);\n    return { deliveryStatus: \"FAILED\", messageId: null, error: err.message };\n  }\n}\n\nmodule.exports = { initFirebase, sendDeviceCommand };\n", "backend/src/middleware/auth.js": "function requireAdminKey(req, res, next) {\n  const configured = process.env.ADMIN_API_KEY;\n  if (!configured) return next();\n  const provided = req.headers[\"x-api-key\"];\n  if (provided !== configured) {\n    return res.status(401).json({ error: \"API key admin tidak valid.\" });\n  }\n  return next();\n}\n\nfunction requireWebhookSecret(req, res, next) {\n  const configured = process.env.PAYMENT_WEBHOOK_SECRET;\n  if (!configured) return next();\n  const provided = req.headers[\"x-webhook-secret\"];\n  if (provided !== configured) {\n    return res.status(401).json({ error: \"Webhook secret tidak valid.\" });\n  }\n  return next();\n}\n\nmodule.exports = { requireAdminKey, requireWebhookSecret };\n", "backend/src/modules/contracts/contracts.routes.js": "const express = require(\"express\");\nconst { pool } = require(\"../../config/db\");\nconst { requireAdminKey } = require(\"../../middleware/auth\");\n\nconst router = express.Router();\n\n// GET /api/contracts — List semua kontrak beserta jadwal cicilan\nrouter.get(\"/\", requireAdminKey, async (req, res) => {\n  try {\n    const { status } = req.query;\n    const params = [];\n    let where = \"\";\n    if (status && status !== \"ALL\") {\n      params.push(status.toUpperCase());\n      where = \"WHERE c.status = $1\";\n    }\n\n    const { rows } = await pool.query(\n      `SELECT c.*, cu.full_name, cu.nik, cu.phone,\n              COALESCE(\n                json_agg(\n                  json_build_object(\n                    'id', i.id,\n                    'installment_no', i.installment_no,\n                    'due_date', i.due_date,\n                    'amount', i.amount,\n                    'status', i.status,\n                    'paid_at', i.paid_at,\n                    'payment_ref', i.payment_ref\n                  ) ORDER BY i.installment_no\n                ) FILTER (WHERE i.id IS NOT NULL),\n                '[]'::json\n              ) AS installments\n       FROM contracts c\n       JOIN customers cu ON cu.id = c.customer_id\n       LEFT JOIN installments i ON i.contract_id = c.id\n       ${where}\n       GROUP BY c.id, cu.full_name, cu.nik, cu.phone\n       ORDER BY c.created_at DESC`,\n      params\n    );\n\n    res.json({ data: rows });\n  } catch (err) {\n    res.status(500).json({ error: err.message });\n  }\n});\n\n// POST /api/contracts — Registrasi kontrak kredit HP & buat jadwal cicilan\nrouter.post(\"/\", requireAdminKey, async (req, res) => {\n  const {\n    full_name,\n    nik,\n    phone,\n    device_model,\n    imei,\n    price,\n    down_payment,\n    tenor_months,\n    interest_rate_pct = 1.5\n  } = req.body;\n\n  if (!full_name || !nik || !phone || !device_model || !/^[0-9]{15}$/.test(String(imei || \"\"))) {\n    return res.status(400).json({ error: \"Data nasabah atau IMEI 15 digit tidak valid.\" });\n  }\n\n  const principal = Number(price) - Number(down_payment);\n  const tenor = Number(tenor_months);\n  if (principal <= 0 || tenor <= 0) {\n    return res.status(400).json({ error: \"Harga, DP, atau tenor tidak valid.\" });\n  }\n\n  const totalInterest = principal * (Number(interest_rate_pct) / 100) * tenor;\n  const monthlyAmount = Math.ceil((principal + totalInterest) / tenor / 1000) * 1000;\n  const contractCode = `KL-${Date.now().toString().slice(-6)}`;\n\n  const client = await pool.connect();\n  try {\n    await client.query(\"BEGIN\");\n\n    const custRes = await client.query(\n      `INSERT INTO customers (full_name, nik, phone)\n       VALUES ($1, $2, $3)\n       ON CONFLICT (nik) DO UPDATE SET full_name = EXCLUDED.full_name, phone = EXCLUDED.phone\n       RETURNING id`,\n      [full_name, nik, phone]\n    );\n\n    const contractRes = await client.query(\n      `INSERT INTO contracts\n         (customer_id, contract_code, device_model, imei, price, down_payment, tenor_months, interest_rate_pct, monthly_amount)\n       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)\n       RETURNING *`,\n      [custRes.rows[0].id, contractCode, device_model, imei, price, down_payment, tenor, interest_rate_pct, monthlyAmount]\n    );\n    const contract = contractRes.rows[0];\n\n    for (let i = 1; i <= tenor; i++) {\n      const due = new Date();\n      due.setMonth(due.getMonth() + i);\n      const dueDate = due.toISOString().slice(0, 10);\n      await client.query(\n        `INSERT INTO installments (contract_id, installment_no, due_date, amount)\n         VALUES ($1, $2, $3, $4)`,\n        [contract.id, i, dueDate, monthlyAmount]\n      );\n    }\n\n    await client.query(\n      `INSERT INTO device_command_logs (contract_id, command, reason, delivery_status, executed_by)\n       VALUES ($1, 'ENROLL', $2, 'ACKED', 'ADMIN')`,\n      [contract.id, `Kontrak ${contractCode} dibuat (${tenor} bln @ Rp ${monthlyAmount})`]\n    );\n\n    await client.query(\"COMMIT\");\n    res.status(201).json({ data: contract });\n  } catch (err) {\n    await client.query(\"ROLLBACK\");\n    res.status(400).json({ error: err.message });\n  } finally {\n    client.release();\n  }\n});\n\nmodule.exports = router;\n", "backend/src/modules/devices/devices.routes.js": "const express = require(\"express\");\nconst { pool } = require(\"../../config/db\");\nconst { sendDeviceCommand } = require(\"../../config/firebase\");\nconst { requireAdminKey } = require(\"../../middleware/auth\");\n\nconst router = express.Router();\n\n// POST /api/devices/enroll — Dipanggil Android DPC saat aktivasi Device Owner\nrouter.post(\"/enroll\", async (req, res) => {\n  const { imei, fcm_token, battery_pct = null } = req.body;\n  if (!imei || !fcm_token) {\n    return res.status(400).json({ error: \"imei dan fcm_token wajib diisi.\" });\n  }\n\n  try {\n    const { rows } = await pool.query(\n      `UPDATE contracts\n       SET fcm_token = $1, battery_pct = COALESCE($2, battery_pct), last_heartbeat = NOW()\n       WHERE imei = $3\n       RETURNING id, contract_code, imei, status, lock_message, warning_message`,\n      [fcm_token, battery_pct, imei]\n    );\n    if (!rows.length) {\n      return res.status(404).json({ error: \"IMEI belum terdaftar pada kontrak kredit mana pun.\" });\n    }\n    res.json({ ok: true, device: rows[0] });\n  } catch (err) {\n    res.status(500).json({ error: err.message });\n  }\n});\n\n// POST /api/devices/heartbeat — Laporan status berkala dari Android DPC WorkManager\nrouter.post(\"/heartbeat\", async (req, res) => {\n  const { imei, battery_pct = null } = req.body;\n  try {\n    const { rows } = await pool.query(\n      `UPDATE contracts\n       SET battery_pct = COALESCE($1, battery_pct), last_heartbeat = NOW()\n       WHERE imei = $2\n       RETURNING id, status, lock_message, warning_message`,\n      [battery_pct, imei]\n    );\n    if (!rows.length) return res.status(404).json({ error: \"IMEI tidak ditemukan.\" });\n    res.json({ ok: true, policy: rows[0] });\n  } catch (err) {\n    res.status(500).json({ error: err.message });\n  }\n});\n\n// POST /api/devices/:imei/command — Admin mengirim LOCK | UNLOCK | WARN | RELEASE\nrouter.post(\"/:imei/command\", requireAdminKey, async (req, res) => {\n  const { imei } = req.params;\n  const action = String(req.body.action || \"\").toUpperCase();\n  const message = req.body.message || \"\";\n\n  if (![\"LOCK\", \"UNLOCK\", \"WARN\", \"RELEASE\"].includes(action)) {\n    return res.status(400).json({ error: \"action harus LOCK, UNLOCK, WARN, atau RELEASE.\" });\n  }\n\n  try {\n    const { rows } = await pool.query(\"SELECT * FROM contracts WHERE imei = $1\", [imei]);\n    if (!rows.length) return res.status(404).json({ error: \"IMEI tidak ditemukan.\" });\n    const contract = rows[0];\n\n    let newStatus = contract.status;\n    let lockMsg = contract.lock_message;\n    let warnMsg = contract.warning_message;\n\n    if (action === \"LOCK\") {\n      newStatus = \"LOCKED\";\n      lockMsg = message || \"Angsuran Anda melewati jatuh tempo. Segera lunasi untuk membuka kunci perangkat.\";\n    } else if (action === \"UNLOCK\") {\n      newStatus = \"ACTIVE\";\n      lockMsg = null;\n    } else if (action === \"WARN\") {\n      warnMsg = message || \"Pengingat: mohon segera lakukan pembayaran cicilan bulan ini.\";\n    } else if (action === \"RELEASE\") {\n      newStatus = \"PAID\";\n      lockMsg = null;\n      warnMsg = null;\n    }\n\n    await pool.query(\n      `UPDATE contracts\n       SET status = $1, lock_message = $2, warning_message = $3\n       WHERE id = $4`,\n      [newStatus, lockMsg, warnMsg, contract.id]\n    );\n\n    const fcmResult = await sendDeviceCommand(contract.fcm_token, {\n      command: action,\n      message: message || lockMsg || warnMsg || \"\",\n      contract_code: contract.contract_code,\n      timestamp: Date.now()\n    });\n\n    await pool.query(\n      `INSERT INTO device_command_logs (contract_id, command, reason, delivery_status, fcm_message_id, executed_by)\n       VALUES ($1, $2, $3, $4, $5, $6)`,\n      [contract.id, action, message || lockMsg || warnMsg || \"-\", fcmResult.deliveryStatus, fcmResult.messageId, \"ADMIN\"]\n    );\n\n    res.json({\n      ok: true,\n      imei,\n      command: action,\n      status: newStatus,\n      fcm: fcmResult\n    });\n  } catch (err) {\n    res.status(500).json({ error: err.message });\n  }\n});\n\nmodule.exports = router;\n", "backend/src/modules/payments/payments.routes.js": "const express = require(\"express\");\nconst { pool } = require(\"../../config/db\");\nconst { sendDeviceCommand } = require(\"../../config/firebase\");\nconst { requireAdminKey, requireWebhookSecret } = require(\"../../middleware/auth\");\n\nconst router = express.Router();\n\nasync function settleNextInstallment(contractId, paymentRef, sourceLabel) {\n  const client = await pool.connect();\n  try {\n    await client.query(\"BEGIN\");\n\n    const contractRes = await client.query(\"SELECT * FROM contracts WHERE id = $1 FOR UPDATE\", [contractId]);\n    if (!contractRes.rows.length) {\n      throw new Error(\"Kontrak tidak ditemukan.\");\n    }\n    const contract = contractRes.rows[0];\n\n    const instRes = await client.query(\n      `SELECT * FROM installments\n       WHERE contract_id = $1 AND status <> 'PAID'\n       ORDER BY installment_no ASC\n       LIMIT 1`,\n      [contractId]\n    );\n    if (!instRes.rows.length) {\n      throw new Error(\"Seluruh cicilan kontrak ini sudah lunas.\");\n    }\n    const inst = instRes.rows[0];\n\n    await client.query(\n      `UPDATE installments\n       SET status = 'PAID', paid_at = NOW(), payment_ref = $1\n       WHERE id = $2`,\n      [paymentRef || `PAY-${Date.now()}`, inst.id]\n    );\n\n    const remainingRes = await client.query(\n      `SELECT COUNT(*)::int AS unpaid,\n              COUNT(*) FILTER (WHERE status = 'OVERDUE')::int AS overdue\n       FROM installments WHERE contract_id = $1 AND status <> 'PAID'`,\n      [contractId]\n    );\n    const { unpaid, overdue } = remainingRes.rows[0];\n\n    const allPaid = unpaid === 0;\n    const wasLocked = contract.status === \"LOCKED\";\n    const nextStatus = allPaid ? \"PAID\" : (overdue > 0 ? \"OVERDUE\" : \"ACTIVE\");\n\n    await client.query(\n      `UPDATE contracts\n       SET status = $1,\n           lock_message = CASE WHEN $2 THEN NULL ELSE lock_message END,\n           warning_message = CASE WHEN $2 THEN NULL ELSE warning_message END\n       WHERE id = $3`,\n      [nextStatus, allPaid || wasLocked || overdue === 0, contractId]\n    );\n\n    await client.query(\n      `INSERT INTO device_command_logs (contract_id, command, reason, delivery_status, executed_by)\n       VALUES ($1, 'PAYMENT', $2, 'ACKED', $3)`,\n      [contractId, `Angsuran ke-${inst.installment_no} lunas (${inst.amount})`, sourceLabel]\n    );\n\n    await client.query(\"COMMIT\");\n\n    let fcm = null;\n    if (allPaid || wasLocked) {\n      const cmd = allPaid ? \"RELEASE\" : \"UNLOCK\";\n      fcm = await sendDeviceCommand(contract.fcm_token, {\n        command: cmd,\n        message: allPaid ? \"Seluruh cicilan lunas. Perangkat dilepas permanen.\" : \"Pembayaran diterima. Perangkat dibuka kembali.\",\n        contract_code: contract.contract_code,\n        timestamp: Date.now()\n      });\n      await pool.query(\n        `INSERT INTO device_command_logs (contract_id, command, reason, delivery_status, fcm_message_id, executed_by)\n         VALUES ($1, $2, $3, $4, $5, $6)`,\n        [contractId, cmd, \"Auto-command setelah pembayaran terverifikasi\", fcm.deliveryStatus, fcm.messageId, sourceLabel]\n      );\n    }\n\n    return { contractStatus: nextStatus, paidInstallment: inst.installment_no, fcm };\n  } catch (err) {\n    await client.query(\"ROLLBACK\");\n    throw err;\n  } finally {\n    client.release();\n  }\n}\n\n// POST /api/payments/record — Pembayaran manual dari admin kasir\nrouter.post(\"/record\", requireAdminKey, async (req, res) => {\n  try {\n    const { contract_id, payment_ref } = req.body;\n    const result = await settleNextInstallment(contract_id, payment_ref, \"ADMIN_KASIR\");\n    res.json({ ok: true, ...result });\n  } catch (err) {\n    res.status(400).json({ error: err.message });\n  }\n});\n\n// POST /api/payments/webhook — Callback dari Payment Gateway (Midtrans / Xendit / Duitku)\nrouter.post(\"/webhook\", requireWebhookSecret, async (req, res) => {\n  try {\n    const { contract_code, imei, payment_ref, status } = req.body;\n    if (String(status || \"\").toUpperCase() !== \"PAID\") {\n      return res.json({ ok: true, ignored: true });\n    }\n\n    const { rows } = await pool.query(\n      \"SELECT id FROM contracts WHERE contract_code = $1 OR imei = $2 LIMIT 1\",\n      [contract_code || \"\", imei || \"\"]\n    );\n    if (!rows.length) {\n      return res.status(404).json({ error: \"Kontrak tidak ditemukan.\" });\n    }\n\n    const result = await settleNextInstallment(rows[0].id, payment_ref, \"PAYMENT_WEBHOOK\");\n    res.json({ ok: true, ...result });\n  } catch (err) {\n    res.status(400).json({ error: err.message });\n  }\n});\n\nmodule.exports = router;\n", "backend/src/modules/logs/logs.routes.js": "const express = require(\"express\");\nconst { pool } = require(\"../../config/db\");\nconst { requireAdminKey } = require(\"../../middleware/auth\");\n\nconst router = express.Router();\n\n// GET /api/logs?command=LOCK\nrouter.get(\"/\", requireAdminKey, async (req, res) => {\n  try {\n    const { command } = req.query;\n    const params = [];\n    let where = \"\";\n    if (command && command !== \"ALL\") {\n      params.push(command.toUpperCase());\n      where = \"WHERE l.command = $1\";\n    }\n\n    const { rows } = await pool.query(\n      `SELECT l.*, c.contract_code, c.imei, c.device_model, cu.full_name\n       FROM device_command_logs l\n       JOIN contracts c ON c.id = l.contract_id\n       JOIN customers cu ON cu.id = c.customer_id\n       ${where}\n       ORDER BY l.created_at DESC\n       LIMIT 100`,\n      params\n    );\n    res.json({ data: rows });\n  } catch (err) {\n    res.status(500).json({ error: err.message });\n  }\n});\n\nmodule.exports = router;\n", "backend/src/jobs/overdueChecker.js": "const cron = require(\"node-cron\");\nconst { pool } = require(\"../config/db\");\nconst { sendDeviceCommand } = require(\"../config/firebase\");\n\nasync function runOverdueCheck() {\n  const autoLockDays = Number(process.env.AUTO_LOCK_OVERDUE_DAYS || 7);\n\n  // 1. Tandai angsuran yang sudah lewat jatuh tempo sebagai OVERDUE\n  await pool.query(\n    `UPDATE installments\n     SET status = 'OVERDUE'\n     WHERE status = 'UNPAID' AND due_date < CURRENT_DATE`\n  );\n\n  // 2. Tandai kontrak aktif yang punya tunggakan sebagai OVERDUE\n  await pool.query(\n    `UPDATE contracts c\n     SET status = 'OVERDUE'\n     WHERE c.status = 'ACTIVE'\n       AND EXISTS (\n         SELECT 1 FROM installments i\n         WHERE i.contract_id = c.id AND i.status = 'OVERDUE'\n       )`\n  );\n\n  // 3. Kunci otomatis kontrak yang menunggak >= autoLockDays hari\n  const { rows: toLock } = await pool.query(\n    `SELECT DISTINCT c.*\n     FROM contracts c\n     JOIN installments i ON i.contract_id = c.id\n     WHERE c.status = 'OVERDUE'\n       AND i.status = 'OVERDUE'\n       AND i.due_date <= CURRENT_DATE - ($1::int * INTERVAL '1 day')`,\n    [autoLockDays]\n  );\n\n  for (const contract of toLock) {\n    const msg = `Tunggakan melebihi ${autoLockDays} hari. Perangkat dikunci otomatis hingga pembayaran diterima.`;\n    await pool.query(\n      \"UPDATE contracts SET status = 'LOCKED', lock_message = $1 WHERE id = $2\",\n      [msg, contract.id]\n    );\n    const fcm = await sendDeviceCommand(contract.fcm_token, {\n      command: \"LOCK\",\n      message: msg,\n      contract_code: contract.contract_code,\n      timestamp: Date.now()\n    });\n    await pool.query(\n      `INSERT INTO device_command_logs (contract_id, command, reason, delivery_status, fcm_message_id, executed_by)\n       VALUES ($1, 'LOCK', $2, $3, $4, 'SYSTEM_CRON')`,\n      [contract.id, msg, fcm.deliveryStatus, fcm.messageId]\n    );\n  }\n  console.log(`[CRON] Overdue check selesai. Auto-lock dikirim: ${toLock.length}`);\n}\n\nfunction startOverdueCron() {\n  // Jalankan setiap hari pukul 08:00 pagi waktu server\n  cron.schedule(\"0 8 * * *\", () => {\n    runOverdueCheck().catch((err) => console.error(\"[CRON] Error:\", err.message));\n  });\n}\n\nmodule.exports = { startOverdueCron, runOverdueCheck };\n", "README.md": "# KreditLock Backend (Node.js + PostgreSQL + FCM)\n\nPaket backend starter untuk mengelola kontrak kredit HP, jadwal angsuran, webhook pembayaran, dan pengiriman perintah kunci jarak jauh (`LOCK` / `UNLOCK` / `WARN` / `RELEASE`) ke aplikasi Android DPC melalui **Firebase Cloud Messaging (FCM)**.\n\n## 1. Jalankan Cepat dengan Docker\n```bash\ndocker compose up -d\n```\nPostgreSQL otomatis menjalankan migrasi `backend/migrations/001_init.sql` dan API aktif di `http://localhost:3000/health`.\n\n## 2. Aktifkan Firebase Cloud Messaging (FCM)\n1. Buka Firebase Console -> Project Settings -> Service Accounts -> **Generate new private key**.\n2. Simpan file JSON tersebut sebagai `backend/firebase-service-account.json`.\n3. Restart container API: `docker compose restart api`.\n*(Jika file belum ada, API tetap berjalan dalam mode simulasi FCM dan mencatat log `[FCM:SIMULATED]` di console.)*\n\n## 3. Uji Endpoint Utama (Ganti header `x-api-key`)\n- **Buat Kontrak Baru**\n  `POST http://localhost:3000/api/contracts`\n- **Enroll HP & FCM Token (dari Android DPC)**\n  `POST http://localhost:3000/api/devices/enroll`\n- **Kunci Jarak Jauh**\n  `POST http://localhost:3000/api/devices/{IMEI}/command`\n  Body: `{ \"action\": \"LOCK\", \"message\": \"Silakan lunasi cicilan.\" }`\n- **Webhook Pembayaran (Auto-Unlock)**\n  `POST http://localhost:3000/api/payments/webhook`\n  Header: `x-webhook-secret: ganti_dengan_webhook_secret`\n  Body: `{ \"imei\": \"...\", \"status\": \"PAID\", \"payment_ref\": \"QRIS-001\" }`\n"};
-    let activeBackendFile = "docker-compose.yml";
-
-    function renderBackendFileExplorer() {
-      const listEl = document.getElementById("backendFileList");
-      const nameEl = document.getElementById("activeBackendFileName");
-      const codeEl = document.getElementById("backendFileCode");
-      if (!listEl || !nameEl || !codeEl) return;
-
-      const keys = Object.keys(BACKEND_FILES);
-      listEl.innerHTML = keys.map(k => {
-        const active = k === activeBackendFile;
-        return `<button type="button" data-bfile="${k}" class="bfile-btn w-full text-left px-3 py-2 rounded-lg text-[11px] font-mono transition truncate ${active ? "bg-slate-900 text-white font-semibold" : "text-slate-700 hover:bg-slate-200/80"}">${k}</button>`;
-      }).join("");
-
-      nameEl.textContent = activeBackendFile;
-      codeEl.textContent = BACKEND_FILES[activeBackendFile] || "";
-    }
-
-    const bfileList = document.getElementById("backendFileList");
-    if (bfileList) {
-      bfileList.addEventListener("click", (e) => {
-        const btn = e.target.closest(".bfile-btn");
-        if (!btn) return;
-        activeBackendFile = btn.dataset.bfile;
-        renderBackendFileExplorer();
-      });
-    }
-
-    const CFG_KEY = "kreditlock_backend_cfg_v1";
-    function loadBackendCfg() {
-      try {
-        const raw = localStorage.getItem(CFG_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { apiUrl: "https://api.kreditlock-anda.com", apiKey: "ganti_dengan_api_key_rahasia", lockDays: 7 };
-    }
-
-    function renderCurlOutput(cfg) {
-      const outEl = document.getElementById("curlTestOutput");
-      if (!outEl) return;
-      const base = (cfg.apiUrl || "https://api.kreditlock-anda.com").replace(/\/$/, "");
-      const sampleImei = (state.devices[0] && state.devices[0].imei) || "354982104432198";
-      outEl.textContent = [
-        `# 1. Cek kesehatan server & database`,
-        `curl -s ${base}/health`,
-        ``,
-        `# 2. Kirim perintah KUNCI jarak jauh (FCM High-Priority)`,
-        `curl -X POST ${base}/api/devices/${sampleImei}/command \\`,
-        `  -H "Content-Type: application/json" \\`,
-        `  -H "x-api-key: ${cfg.apiKey}" \\`,
-        `  -d '{"action":"LOCK","message":"Tunggakan melewati ${cfg.lockDays} hari."}'`,
-        ``,
-        `# 3. Simulasi Webhook Pembayaran Lunas (Auto-Unlock)`,
-        `curl -X POST ${base}/api/payments/webhook \\`,
-        `  -H "Content-Type: application/json" \\`,
-        `  -H "x-webhook-secret: ganti_dengan_webhook_secret" \\`,
-        `  -d '{"imei":"${sampleImei}","status":"PAID","payment_ref":"QRIS-001"}'`
-      ].join("\n");
-    }
-
-    const initCfg = loadBackendCfg();
-    document.getElementById("cfgApiUrl").value = initCfg.apiUrl;
-    document.getElementById("cfgApiKey").value = initCfg.apiKey;
-    document.getElementById("cfgLockDays").value = initCfg.lockDays;
-    renderCurlOutput(initCfg);
-
-    document.getElementById("btnSaveBackendCfg").addEventListener("click", () => {
-      const cfg = {
-        apiUrl: document.getElementById("cfgApiUrl").value.trim() || "https://api.kreditlock-anda.com",
-        apiKey: document.getElementById("cfgApiKey").value.trim() || "ganti_dengan_api_key_rahasia",
-        lockDays: Number(document.getElementById("cfgLockDays").value) || 7
-      };
-      try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
-      renderCurlOutput(cfg);
-      showToast("Konfigurasi disimpan & perintah uji cURL diperbarui.", "success");
-    });
-
-    document.getElementById("btnExportJson").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state.devices, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "kreditlock-contracts.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast("Data kontrak berhasil diekspor sebagai JSON.", "success");
-    });
-
-    // Admin Authentication (Demo Frontend Session)
-    const AUTH_KEY = "kreditlock_admin_auth_v1";
-    const DEMO_ADMIN = { email: "admin@kreditlock.id", pass: "admin123" };
-
-    function isAdminLoggedIn() {
-      try {
-        return localStorage.getItem(AUTH_KEY) === "1" || sessionStorage.getItem(AUTH_KEY) === "1";
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function updateAuthUI(loggedIn) {
-      const loginScreen = document.getElementById("loginScreen");
-      if (!loginScreen) return;
-      loginScreen.classList.toggle("hidden", loggedIn);
-      if (!loggedIn) {
-        document.getElementById("loginError").classList.add("hidden");
-      }
-      lucide.createIcons();
-    }
-
-    document.getElementById("toggleLoginPwd").addEventListener("click", () => {
-      const pwd = document.getElementById("loginPassword");
-      pwd.type = pwd.type === "password" ? "text" : "password";
-    });
-
-    document.getElementById("btnFillDemo").addEventListener("click", () => {
-      document.getElementById("loginEmail").value = DEMO_ADMIN.email;
-      document.getElementById("loginPassword").value = DEMO_ADMIN.pass;
-      document.getElementById("loginError").classList.add("hidden");
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPassword").value;
-      const remember = document.getElementById("rememberLogin").checked;
       const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
+      apiUrl = document.getElementById("loginApiUrl").value.trim().replace(/\/$/, "");
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
 
-      if (email === DEMO_ADMIN.email && pass === DEMO_ADMIN.pass) {
-        errEl.classList.add("hidden");
-        try {
-          if (remember) localStorage.setItem(AUTH_KEY, "1");
-          else sessionStorage.setItem(AUTH_KEY, "1");
-        } catch (err) {}
-        updateAuthUI(true);
-        showToast("Berhasil masuk sebagai Admin KreditLock.", "success");
-      } else {
-        errEl.textContent = "Email atau password salah. Gunakan admin@kreditlock.id / admin123.";
+      try {
+        const res = await fetch(`${apiUrl}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `Gagal login (HTTP ${res.status})`);
+        token = data.token;
+        adminInfo = data.admin;
+        safeSet(URL_KEY, apiUrl);
+        safeSet(TOKEN_KEY, token);
+        safeSet(USER_KEY, JSON.stringify(adminInfo));
+        document.getElementById("adminBadge").textContent = adminInfo.full_name || adminInfo.email;
+        document.getElementById("loginScreen").classList.add("hidden");
+        toast("Login berhasil. Memuat data server...", "success");
+        loadDashboard();
+      } catch (err) {
+        errEl.textContent = err.message;
         errEl.classList.remove("hidden");
       }
     });
 
-    document.getElementById("btnLogout").addEventListener("click", () => {
-      try {
-        localStorage.removeItem(AUTH_KEY);
-        sessionStorage.removeItem(AUTH_KEY);
-      } catch (e) {}
-      document.getElementById("loginPassword").value = "";
-      updateAuthUI(false);
-      showToast("Anda telah keluar dari panel admin.", "info");
+    document.getElementById("btnLogout").addEventListener("click", () => logout("Berhasil keluar."));
+    document.getElementById("btnRefresh").addEventListener("click", () => { loadDashboard(); loadLogs(); toast("Data diperbarui.", "info"); });
+
+    document.getElementById("mainNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-btn");
+      if (!btn) return;
+      const tab = btn.dataset.tab;
+      ["dashboard", "enroll", "logs"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab));
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.className = `nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 whitespace-nowrap ${b.dataset.tab === tab ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-800"}`;
+      });
+      if (tab === "logs") loadLogs();
     });
 
+    document.getElementById("searchInput").addEventListener("input", renderDashboard);
+    document.getElementById("filterPills").addEventListener("click", (e) => {
+      const b = e.target.closest(".f-btn");
+      if (b) { activeFilter = b.dataset.f; renderDashboard(); }
+    });
+    document.getElementById("contractList").addEventListener("click", (e) => {
+      const r = e.target.closest(".c-row");
+      if (r) { selectedId = r.dataset.id; renderDashboard(); }
+    });
+
+    document.getElementById("detailPanel").addEventListener("click", async (e) => {
+      const cmdBtn = e.target.closest(".cmd-btn");
+      const payBtn = e.target.closest(".pay-btn");
+      if (cmdBtn) {
+        const action = cmdBtn.dataset.cmd;
+        const imei = cmdBtn.dataset.imei;
+        if (action === "LOCK") {
+          pendingLockImei = imei;
+          document.getElementById("lockSub").textContent = `IMEI: ${imei}`;
+          document.getElementById("lockMsgInput").value = "Angsuran Anda melewati jatuh tempo. Segera lakukan pembayaran untuk membuka perangkat.";
+          document.getElementById("lockModal").classList.remove("hidden");
+          return;
+        }
+        try {
+          const res = await apiFetch(`/api/devices/${imei}/command`, {
+            method: "POST",
+            body: JSON.stringify({ action })
+          });
+          toast(`Perintah ${action} dikirim (FCM: ${res.fcm?.deliveryStatus || "-"})`, "success");
+          loadDashboard();
+        } catch (err) {
+          toast("Gagal kirim perintah: " + err.message, "danger");
+        }
+      } else if (payBtn) {
+        try {
+          const res = await apiFetch("/api/payments/record", {
+            method: "POST",
+            body: JSON.stringify({ contract_id: payBtn.dataset.pay })
+          });
+          toast(`Pembayaran angsuran ke-${res.paidInstallment} tercatat!`, "success");
+          loadDashboard();
+        } catch (err) {
+          toast("Gagal mencatat pembayaran: " + err.message, "danger");
+        }
+      }
+    });
+
+    document.getElementById("cancelLock").addEventListener("click", () => {
+      document.getElementById("lockModal").classList.add("hidden");
+      pendingLockImei = null;
+    });
+    document.getElementById("confirmLock").addEventListener("click", async () => {
+      if (!pendingLockImei) return;
+      const msg = document.getElementById("lockMsgInput").value.trim();
+      try {
+        const res = await apiFetch(`/api/devices/${pendingLockImei}/command`, {
+          method: "POST",
+          body: JSON.stringify({ action: "LOCK", message: msg })
+        });
+        toast(`LOCK berhasil dikirim (FCM: ${res.fcm?.deliveryStatus || "-"})`, "danger");
+        document.getElementById("lockModal").classList.add("hidden");
+        pendingLockImei = null;
+        loadDashboard();
+      } catch (err) {
+        toast("Gagal mengunci: " + err.message, "danger");
+      }
+    });
+
+    document.getElementById("enrollForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch("/api/contracts", {
+          method: "POST",
+          body: JSON.stringify({
+            full_name: document.getElementById("inName").value.trim(),
+            nik: document.getElementById("inNik").value.trim(),
+            phone: document.getElementById("inPhone").value.trim(),
+            device_model: document.getElementById("inModel").value.trim(),
+            imei: document.getElementById("inImei").value.trim(),
+            price: Number(document.getElementById("inPrice").value),
+            down_payment: Number(document.getElementById("inDp").value),
+            tenor_months: Number(document.getElementById("inTenor").value),
+            interest_rate_pct: Number(document.getElementById("inRate").value)
+          })
+        });
+        e.target.reset();
+        toast("Kontrak baru berhasil disimpan ke Supabase!", "success");
+        await loadDashboard();
+        document.querySelector('[data-tab="dashboard"]').click();
+      } catch (err) {
+        toast("Gagal simpan kontrak: " + err.message, "danger");
+      }
+    });
+
+    document.getElementById("logFilter").addEventListener("change", loadLogs);
+
     // Init
-    document.getElementById("inImei").value = randomImei();
-    updateEnrollPreview();
-    renderBackendFileExplorer();
-    renderAll();
-    updateAuthUI(isAdminLoggedIn());
+    if (apiUrl) document.getElementById("loginApiUrl").value = apiUrl;
+    if (token && apiUrl) {
+      document.getElementById("adminBadge").textContent = (adminInfo && (adminInfo.full_name || adminInfo.email)) || "Admin";
+      document.getElementById("loginScreen").classList.add("hidden");
+      loadDashboard();
+    }
+    lucide.createIcons();
   </script>
 </body>
 </html>
